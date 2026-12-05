@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="SAFQA_API/SAFQA_API.csproj" />
+  <Project Path="SAFQA_BL/SAFQA_BL.csproj" />
+  <Project Path="SAFQA_DL/SAFQA_DL.csproj" />
+</Solution>
