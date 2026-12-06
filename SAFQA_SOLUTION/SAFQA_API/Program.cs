@@ -1,6 +1,11 @@
 using Microsoft.AspNetCore.Connections;
+using Microsoft.AspNetCore.Identity;
+using SAFQA_BL.Interface;
+using SAFQA_BL.Service;
 using SAFQA_DL.Data;
 using SAFQA_DL.Interfaces;
+using SAFQA_DL.Models;
+using SAFQA_DL.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,10 +26,15 @@ builder.Services.AddScoped<IDbConnectionFactory>(sp =>
     return new DbConnectionFactory(connectionString);
 });
 
+builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserService, UserService>();
+
+builder.Services.AddScoped<IPasswordHasher<UserModel>,PasswordHasher<UserModel>>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+//if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
