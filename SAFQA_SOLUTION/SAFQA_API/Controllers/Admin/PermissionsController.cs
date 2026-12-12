@@ -7,7 +7,7 @@ namespace SAFQA_API.Controllers.Admin;
 
 [ApiController]
 [Route("api/admin/permissions")]
-[Authorize(Policy = "ManageRoles")]
+//[Authorize(Policy = "ManageRoles")]
 public class PermissionsController : ControllerBase
 {
     private readonly IPermissionService _permissionService;

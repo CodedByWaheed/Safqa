@@ -40,8 +40,7 @@ public class RoleRepository : IRoleRepository
         await using var connection = _connectionFactory.CreateConnection();
         await connection.OpenAsync();
 
-        await using var command = new SqlCommand(
-            "dbo.USP_Role_GetById", connection)
+        await using var command = new SqlCommand("dbo.USP_Role_GetById", connection)
         {
             CommandType = CommandType.StoredProcedure
         };
@@ -152,12 +151,8 @@ public class RoleRepository : IRoleRepository
             RoleId = reader.GetInt32(reader.GetOrdinal("RoleId")),
             RoleName = reader.GetString(reader.GetOrdinal("RoleName")),
             IsStaff = reader.GetBoolean(reader.GetOrdinal("IsStaff")),
-            PermissionMask = reader.GetInt64(
-                reader.GetOrdinal("PermissionMask")),
-            Description = reader.IsDBNull(
-                reader.GetOrdinal("Description"))
-                ? null
-                : reader.GetString(reader.GetOrdinal("Description"))
+            PermissionMask = reader.GetInt64(reader.GetOrdinal("PermissionMask")),
+            Description = reader.IsDBNull(reader.GetOrdinal("Description"))? null: reader.GetString(reader.GetOrdinal("Description"))
         };
     }
 

@@ -212,8 +212,8 @@ namespace SAFQA_DL.Repositories
                 Phone = reader.IsDBNull(reader.GetOrdinal("Phone"))? null: reader.GetString(reader.GetOrdinal("Phone")),
 
                 RoleId = reader.GetInt32(reader.GetOrdinal("RoleId")),
-                RoleName = reader.GetString(reader.GetOrdinal("RoleName")),
-                PermissionMask = reader.GetInt64(reader.GetOrdinal("PermissionMask")),
+                //RoleName = reader.GetString(reader.GetOrdinal("RoleName")),
+                //PermissionMask = reader.GetInt64(reader.GetOrdinal("PermissionMask")),
 
                 IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive")),
                 CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))

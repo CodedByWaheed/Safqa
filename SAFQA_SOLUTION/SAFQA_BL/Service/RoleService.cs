@@ -63,21 +63,16 @@ public class RoleService : IRoleService
             throw new KeyNotFoundException("Role not found.");
     }
 
-    public async Task AssignPermissionsAsync(
-        int roleId,
-        IEnumerable<int> permissionIds)
+    public async Task AssignPermissionsAsync(int roleId,IEnumerable<int> permissionIds)
     {
         if (roleId <= 0)
             throw new ArgumentException("Invalid role ID.");
 
-        var ids = permissionIds?.ToList()
-            ?? throw new ArgumentNullException(nameof(permissionIds));
+        var ids = permissionIds?.ToList()?? throw new ArgumentNullException(nameof(permissionIds));
 
-        if (ids.Any(id => id <= 0))
-            throw new ArgumentException("Invalid permission ID.");
+        if (ids.Any(id => id <= 0)) throw new ArgumentException("Invalid permission ID.");
 
-        if (ids.Distinct().Count() != ids.Count)
-            throw new ArgumentException("Duplicate permission IDs.");
+        if (ids.Distinct().Count() != ids.Count) throw new ArgumentException("Duplicate permission IDs.");
 
         await _roleRepository.AssignPermissionsAsync(roleId, ids);
     }

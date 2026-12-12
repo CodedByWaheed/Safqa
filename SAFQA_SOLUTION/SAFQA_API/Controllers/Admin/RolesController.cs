@@ -7,7 +7,7 @@ namespace SAFQA_API.Controllers.Admin;
 
 [ApiController]
 [Route("api/admin/roles")]
-[Authorize(Policy = "ManageRoles")]
+//[Authorize(Policy = "ManageRoles")]
 public class RolesController : ControllerBase
 {
     private readonly IRoleService _roleService;
@@ -77,9 +77,7 @@ public class RolesController : ControllerBase
     }
 
     [HttpPut("{roleId:int}")]
-    public async Task<IActionResult> Update(
-        int roleId,
-        [FromBody] UpdateRoleRequestDto request)
+    public async Task<IActionResult> Update(int roleId,[FromBody] UpdateRoleRequestDto request)
     {
         try
         {
@@ -101,15 +99,11 @@ public class RolesController : ControllerBase
     }
 
     [HttpPut("{roleId:int}/permissions")]
-    public async Task<IActionResult> AssignPermissions(
-        int roleId,
-        [FromBody] AssignRolePermissionsRequestDto request)
+    public async Task<IActionResult> AssignPermissions(int roleId,[FromBody] AssignRolePermissionsRequestDto request)
     {
         try
         {
-            await _roleService.AssignPermissionsAsync(
-                roleId,
-                request.PermissionIds);
+            await _roleService.AssignPermissionsAsync(roleId,request.PermissionIds);
 
             return NoContent();
         }
