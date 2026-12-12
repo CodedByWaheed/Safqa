@@ -23,7 +23,7 @@ namespace SAFQA_DL.Repositories
 
        
 
-        public async Task<UserModel?> GetByIdAsync(int userId)
+        public async Task<UserDataModel?> GetByIdAsync(int userId)
         {
             const string sql = "USP_User_GetUserById";
 
@@ -41,7 +41,7 @@ namespace SAFQA_DL.Repositories
             return await reader.ReadAsync() ? MapUser(reader) : null;
         }
 
-        public async Task<UserModel?> GetByEmailAsync(string email)
+        public async Task<UserDataModel?> GetByEmailAsync(string email)
         {
             const string sql = "USP_User_GetUserByEmail";
 
@@ -60,11 +60,11 @@ namespace SAFQA_DL.Repositories
             return await reader.ReadAsync() ? MapUser(reader) : null;
         }
 
-        public async Task<List<UserModel>> GetAllAsync()
+        public async Task<List<UserDataModel>> GetAllAsync()
         {
             const string sql = "USP_User_GetAllUsers";
 
-            var users = new List<UserModel>();
+            var users = new List<UserDataModel>();
 
             await using var connection = _connectionFactory.CreateConnection();
             await using var command = new SqlCommand(sql, connection);
@@ -101,7 +101,7 @@ namespace SAFQA_DL.Repositories
 
         }
 
-        public async Task<int> CreateAsync(UserModel user)
+        public async Task<int> CreateAsync(UserDataModel user)
         {
             const string sql = "USP_User_CreateUser";
 
@@ -129,7 +129,7 @@ namespace SAFQA_DL.Repositories
             return Convert.ToInt32(await command.ExecuteScalarAsync());
         }
 
-        public async Task<bool> UpdateAsync(UserModel user)
+        public async Task<bool> UpdateAsync(UserDataModel user)
         {
             const string sql = "USP_User_UpdateUser";
 
@@ -175,24 +175,46 @@ namespace SAFQA_DL.Repositories
             command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
 
             command.Parameters.Add("@IsActive", SqlDbType.Bit).Value = isActive;
-
+            SqlParameter returnParam = new SqlParameter
+            {
+                ParameterName = "@ReturnValue",
+                SqlDbType = SqlDbType.Int,
+                Direction = ParameterDirection.ReturnValue
+            };
+            command.Parameters.Add(returnParam);
             await connection.OpenAsync();
 
-            return await command.ExecuteNonQueryAsync() > 0;
+            await command.ExecuteNonQueryAsync();
+            return (int)returnParam.Value > 0;
         }
 
-        private static UserModel MapUser(SqlDataReader reader)
+        private static UserDataModel MapUser(SqlDataReader reader)
         {
-            return new UserModel
+            //return new UserModel
+            //{
+            //    UserId = reader.GetInt32(reader.GetOrdinal("UserId")),
+            //    FullName = reader.GetString(reader.GetOrdinal("FullName")),
+            //    Email = reader.GetString(reader.GetOrdinal("Email")),
+            //    PasswordHash = reader.GetString(reader.GetOrdinal("PasswordHash")),
+            //    Phone = reader.IsDBNull(reader.GetOrdinal("Phone"))
+            //        ? null
+            //        : reader.GetString(reader.GetOrdinal("Phone")),
+            //    RoleId = reader.GetInt32(reader.GetOrdinal("RoleId")),
+            //    IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive")),
+            //    CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
+            //};
+            return new UserDataModel
             {
                 UserId = reader.GetInt32(reader.GetOrdinal("UserId")),
                 FullName = reader.GetString(reader.GetOrdinal("FullName")),
                 Email = reader.GetString(reader.GetOrdinal("Email")),
                 PasswordHash = reader.GetString(reader.GetOrdinal("PasswordHash")),
-                Phone = reader.IsDBNull(reader.GetOrdinal("Phone"))
-                    ? null
-                    : reader.GetString(reader.GetOrdinal("Phone")),
+                Phone = reader.IsDBNull(reader.GetOrdinal("Phone"))? null: reader.GetString(reader.GetOrdinal("Phone")),
+
                 RoleId = reader.GetInt32(reader.GetOrdinal("RoleId")),
+                RoleName = reader.GetString(reader.GetOrdinal("RoleName")),
+                PermissionMask = reader.GetInt64(reader.GetOrdinal("PermissionMask")),
+
                 IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive")),
                 CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
             };

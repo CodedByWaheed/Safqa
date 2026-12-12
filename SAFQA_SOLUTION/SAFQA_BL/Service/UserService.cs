@@ -18,12 +18,12 @@ namespace SAFQA_BL.Service
     public class UserService : IUserService
     {
         private readonly IUserRepository _repository;
-        private readonly IPasswordHasher<UserModel> _passwordHasher;
+        private readonly IPasswordHasher<UserDataModel> _passwordHasher;
         private readonly int _customerRoleId;
 
         public UserService(
             IUserRepository repository,
-            IPasswordHasher<UserModel> passwordHasher,
+            IPasswordHasher<UserDataModel> passwordHasher,
             IConfiguration configuration)
         {
             _repository = repository;
@@ -35,7 +35,7 @@ namespace SAFQA_BL.Service
             //    throw new InvalidOperationException("CustomerRoleId configuration is invalid.");
         }
 
-        private static UserResponseDto ToResponse(UserModel user) =>
+        private static UserResponseDto ToResponse(UserDataModel user) =>
             new(
                 user.UserId,
                 user.FullName,
@@ -71,7 +71,7 @@ namespace SAFQA_BL.Service
             if (await _repository.EmailExistsAsync(email))
                 throw new InvalidOperationException("Email already exists.");
 
-            var user = new UserModel
+            var user = new UserDataModel
             {
                 FullName = dto.FullName.Trim(),
                 Email = email,
@@ -82,8 +82,7 @@ namespace SAFQA_BL.Service
                 IsActive = true
             };
 
-            user.PasswordHash =
-                _passwordHasher.HashPassword(user, dto.Password);
+            user.PasswordHash =_passwordHasher.HashPassword(user, dto.Password);
 
             return await _repository.CreateAsync(user);
         }
@@ -108,7 +107,7 @@ namespace SAFQA_BL.Service
             // TODO: Validate RoleId exists in Roles table.
             // Prefer a RolesRepository method instead of trusting the request.
 
-            var user = new UserModel
+            var user = new UserDataModel
             {
                 FullName = dto.FullName.Trim(),
                 Email = email,

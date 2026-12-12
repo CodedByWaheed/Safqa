@@ -6,6 +6,7 @@ using SAFQA_BL.Interface;
 
 namespace JOMLA_API.Controllers;
 
+[Authorize]
 [ApiController]
 [Route("api/users")]
 public class UsersController : ControllerBase
@@ -18,7 +19,7 @@ public class UsersController : ControllerBase
     }
 
     // Public registration: role is assigned server-side.
-    //[AllowAnonymous]
+    [AllowAnonymous]
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterUserDto dto)
     {

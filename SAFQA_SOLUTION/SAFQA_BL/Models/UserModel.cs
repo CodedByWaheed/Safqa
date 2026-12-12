@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace SAFQA_DL.Models
+﻿namespace SAFQA_BL.Models
 {
     public class UserModel
     {
@@ -19,6 +13,10 @@ namespace SAFQA_DL.Models
         public string? Phone { get; set; }
 
         public int RoleId { get; set; }
+
+        public string RoleName { get; set; } = string.Empty;
+
+        public long PermissionMask { get; set; }
 
         public bool IsActive { get; set; }
 

@@ -9,13 +9,13 @@ namespace SAFQA_DL.Interfaces
 {
     public interface IUserRepository
     {
-        Task<UserModel?> GetByIdAsync(int userId);
-        Task<UserModel?> GetByEmailAsync(string email);
-        Task<List<UserModel>> GetAllAsync();
+        Task<UserDataModel?> GetByIdAsync(int userId);
+        Task<UserDataModel?> GetByEmailAsync(string email);
+        Task<List<UserDataModel>> GetAllAsync();
         Task<bool> EmailExistsAsync(string email);
 
-        Task<int> CreateAsync(UserModel user);
-        Task<bool> UpdateAsync(UserModel user);
+        Task<int> CreateAsync(UserDataModel user);
+        Task<bool> UpdateAsync(UserDataModel user);
         Task<bool> UpdateStatusAsync(int userId, bool isActive);
     }
 }
