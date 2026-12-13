@@ -18,8 +18,4 @@
     <ProjectReference Include="..\SAFQA_BL\SAFQA_BL.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Models\" />
-  </ItemGroup>
-
 </Project>

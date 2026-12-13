@@ -87,9 +87,7 @@ namespace SAFQA_API.Controllers
 
             if (user == null || !user.IsActive)
             {
-                await _refreshTokenService.RevokeAsync(
-                    result.RefreshToken,
-                    result.UserId);
+                await _refreshTokenService.RevokeAsync(result.RefreshToken,result.UserId);
 
                 return Unauthorized();
             }
