@@ -5,7 +5,7 @@ using SAFQA_BL.Interface;
 namespace SAFQA_API.Controllers;
 
 [ApiController]
-[Route("api/v1/units")]
+[Route("api/units")]
 [AllowAnonymous]
 public class UnitsController : ControllerBase
 {

@@ -65,7 +65,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("FrontendPolicy", policy =>
     {
         policy
-            .WithOrigins("https://localhost:5173")
+            .WithOrigins("https://localhost:5173 ", 
+            "https://safqa-store-five.vercel.app")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -117,6 +118,12 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 builder.Services.AddScoped<IUnitRepository, UnitRepository>();
 builder.Services.AddScoped<IUnitService, UnitService>();
+
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
+
+// Register the concrete storage adapter once implemented:
+//builder.Services.AddScoped<IProductImageStorage, YourProductImageStorage>();
 
 var app = builder.Build();
 
