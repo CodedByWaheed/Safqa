@@ -125,6 +125,10 @@ builder.Services.AddScoped<IProductService, ProductService>();
 // Register the concrete storage adapter once implemented:
 //builder.Services.AddScoped<IProductImageStorage, YourProductImageStorage>();
 
+
+builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICartService, CartService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
