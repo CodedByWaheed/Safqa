@@ -136,6 +136,10 @@ builder.Services.AddScoped<IDeliveryAddressRepository,DeliveryAddressRepository>
 
 builder.Services.AddScoped<IDeliveryAddressService,DeliveryAddressService>();
 
+builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
+builder.Services.AddScoped<ISupplierService, SupplierService>();
+
+
 
 var app = builder.Build();
 

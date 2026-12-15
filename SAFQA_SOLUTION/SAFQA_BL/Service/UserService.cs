@@ -29,10 +29,10 @@ namespace SAFQA_BL.Service
             _repository = repository;
             _passwordHasher = passwordHasher;
 
-            //_customerRoleId = configuration.GetValue<int>("Roles:CustomerRoleId");
+            _customerRoleId = configuration.GetValue<int>("Roles:CustomerRoleId");
 
-            //if (_customerRoleId <= 0)
-            //    throw new InvalidOperationException("CustomerRoleId configuration is invalid.");
+            if (_customerRoleId <= 0)
+                throw new InvalidOperationException("CustomerRoleId configuration is invalid.");
         }
 
         private static UserResponseDto ToResponse(UserDataModel user) =>
