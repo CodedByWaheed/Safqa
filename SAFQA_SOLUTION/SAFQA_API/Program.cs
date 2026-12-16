@@ -143,7 +143,8 @@ builder.Services.AddScoped<IFinancialRepository, FinancialRepository>();
 builder.Services.AddScoped<IFinancialService, FinancialService>();
 
 
-
+builder.Services.AddScoped<IAdminOperationsRepository, AdminOperationsRepository>();
+builder.Services.AddScoped<IAdminOperationsService, AdminOperationsService>();
 
 
 
@@ -157,7 +158,7 @@ var app = builder.Build();
 }
 
 app.UseHttpsRedirection();
-
+app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors("FrontendPolicy");
 
