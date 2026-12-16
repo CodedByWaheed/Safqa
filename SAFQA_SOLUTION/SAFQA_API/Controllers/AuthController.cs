@@ -12,7 +12,7 @@ namespace SAFQA_API.Controllers
 {
     [ApiController]
     [Route("api/auth")]
-    public class AuthController : ControllerBase
+    public class AAuthController : ControllerBase
     {
         private readonly IRefreshTokenService _refreshTokenService;
         private readonly IUserRepository _userRepository;
@@ -21,7 +21,7 @@ namespace SAFQA_API.Controllers
 
         private const int AccessTokenLifetimeSeconds = 900;
 
-        public AuthController(
+        public AAuthController(
             IRefreshTokenService refreshTokenService,
             IUserRepository userRepository,
             IJwtTokenService jwtTokenService,

@@ -137,7 +137,8 @@ public class AdminOrdersController : ControllerBase
     }
 
     [HttpPost("{orderId:int}/notes")]
-    public async Task<IActionResult> CreateNote(int orderId,[FromBody] CreateOrderNoteDto request)
+    public async Task<IActionResult> CreateNote(int orderId,
+[FromBody] CreateOrderNoteDto request)
     {
         await _orderService.CreateOrderNoteAsync(
             orderId,
@@ -148,9 +149,13 @@ public class AdminOrdersController : ControllerBase
     }
 
     [HttpGet("{orderId:int}/notes")]
-    public async Task<IActionResult> GetNotes(int orderId,[FromQuery] int page = 1,[FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetNotes(
+        int orderId,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
     {
-        var notes = await _orderService.GetOrderNotesAsync(orderId, page, pageSize);
+        var notes = await _orderService.GetOrderNotesAsync(
+            orderId, page, pageSize);
 
         int totalCount = notes.FirstOrDefault()?.TotalCount ?? 0;
 

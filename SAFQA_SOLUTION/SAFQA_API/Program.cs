@@ -139,6 +139,12 @@ builder.Services.AddScoped<IDeliveryAddressService,DeliveryAddressService>();
 builder.Services.AddScoped<ISupplierRepository, SupplierRepository>();
 builder.Services.AddScoped<ISupplierService, SupplierService>();
 
+builder.Services.AddScoped<IFinancialRepository, FinancialRepository>();
+builder.Services.AddScoped<IFinancialService, FinancialService>();
+
+
+
+
 
 
 var app = builder.Build();
