@@ -87,68 +87,68 @@ public class AdminFinancialController : ControllerBase
         return result == null ? NotFound() : Ok(result);
     }
 
-    [HttpPost("purchases")]
-    public async Task<IActionResult> CreatePurchase(
-        int orderId, [FromBody] PurchaseRequestDto dto)
-    {
-        var request = new PurchaseRequest
-        {
-            SupplierId = dto.SupplierId,
-            Notes = dto.Notes,
-            Items = dto.Items.Select(x => new PurchaseItemRequest
-            {
-                OrderItemId = x.OrderItemId,
-                Quantity = x.Quantity,
-                UnitCost = x.UnitCost
-            }).ToList()
-        };
+    //[HttpPost("purchases")]
+    //public async Task<IActionResult> CreatePurchase(
+    //    int orderId, [FromBody] PurchaseRequestDto dto)
+    //{
+    //    var request = new PurchaseRequest
+    //    {
+    //        SupplierId = dto.SupplierId,
+    //        Notes = dto.Notes,
+    //        Items = dto.Items.Select(x => new PurchaseItemRequest
+    //        {
+    //            OrderItemId = x.OrderItemId,
+    //            Quantity = x.Quantity,
+    //            UnitCost = x.UnitCost
+    //        }).ToList()
+    //    };
 
-        int id = await _service.CreatePurchaseAsync(orderId, CurrentUserId(), request);
+    //    int id = await _service.CreatePurchaseAsync(orderId, CurrentUserId(), request);
 
-        return StatusCode(201, new { purchaseId = id });
-    }
+    //    return StatusCode(201, new { purchaseId = id });
+    //}
 
-    [HttpPut("purchases/{purchaseId:int}")]
-    public async Task<IActionResult> UpdatePlannedPurchase(
-        int orderId, int purchaseId,
-        [FromBody] PurchaseRequestDto dto)
-    {
-        var request = new PurchaseRequest
-        {
-            SupplierId = dto.SupplierId,
-            Notes = dto.Notes,
-            Items = dto.Items.Select(x => new PurchaseItemRequest
-            {
-                OrderItemId = x.OrderItemId,
-                Quantity = x.Quantity,
-                UnitCost = x.UnitCost
-            }).ToList()
-        };
+    //[HttpPut("purchases/{purchaseId:int}")]
+    //public async Task<IActionResult> UpdatePlannedPurchase(
+    //    int orderId, int purchaseId,
+    //    [FromBody] PurchaseRequestDto dto)
+    //{
+    //    var request = new PurchaseRequest
+    //    {
+    //        SupplierId = dto.SupplierId,
+    //        Notes = dto.Notes,
+    //        Items = dto.Items.Select(x => new PurchaseItemRequest
+    //        {
+    //            OrderItemId = x.OrderItemId,
+    //            Quantity = x.Quantity,
+    //            UnitCost = x.UnitCost
+    //        }).ToList()
+    //    };
 
-        await _service.UpdatePlannedPurchaseAsync(
-            purchaseId, CurrentUserId(), request);
+    //    await _service.UpdatePlannedPurchaseAsync(
+    //        purchaseId, CurrentUserId(), request);
 
-        return NoContent();
-    }
+    //    return NoContent();
+    //}
 
-    [HttpPut("purchases/{purchaseId:int}/complete")]
-    public async Task<IActionResult> CompletePurchase(
-        int orderId, int purchaseId)
-    {
-        await _service.CompletePurchaseAsync(
-            purchaseId, CurrentUserId());
+    //[HttpPut("purchases/{purchaseId:int}/complete")]
+    //public async Task<IActionResult> CompletePurchase(
+    //    int orderId, int purchaseId)
+    //{
+    //    await _service.CompletePurchaseAsync(
+    //        purchaseId, CurrentUserId());
 
-        return NoContent();
-    }
+    //    return NoContent();
+    //}
 
-    [HttpGet("purchases")]
-    public async Task<IActionResult> GetPurchases(int orderId)
-    {
-        var result = await _service.GetPurchasesAsync(
-            orderId, CurrentUserId());
+    //[HttpGet("purchases")]
+    //public async Task<IActionResult> GetPurchases(int orderId)
+    //{
+    //    var result = await _service.GetPurchasesAsync(
+    //        orderId, CurrentUserId());
 
-        return Ok(result);
-    }
+    //    return Ok(result);
+    //}
 
     [HttpPost("refunds")]
     public async Task<IActionResult> CreateRefund(
