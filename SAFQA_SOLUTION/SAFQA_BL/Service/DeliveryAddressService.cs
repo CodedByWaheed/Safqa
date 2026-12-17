@@ -1,4 +1,6 @@
-﻿using SAFQA_BL.Interface;
+﻿using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
+using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
@@ -23,10 +25,7 @@ public class DeliveryAddressService : IDeliveryAddressService
         return _repository.GetByUserIdAsync(userId);
     }
 
-    public Task<(DeliveryAddressModel Address, bool WasCreated)>
-        SaveAddressAsync(
-            int userId,
-            DeliveryAddressRequestModel request)
+    public Task<(DeliveryAddressModel Address, bool WasCreated)> SaveAddressAsync(int userId,DeliveryAddressRequestModel request)
     {
         if (userId <= 0)
             throw new ArgumentException("Invalid customer identity.");
@@ -42,8 +41,20 @@ public class DeliveryAddressService : IDeliveryAddressService
                 ? null
                 : request.AddressNotes.Trim()
         };
+        try
+        {
 
         return _repository.UpsertAsync(userId, address);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     private static void ValidateRequest(

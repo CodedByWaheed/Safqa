@@ -11,6 +11,7 @@ namespace SAFQA_API.Controllers;
 
 [ApiController]
 [Route("api/orders")]
+[Authorize]
 //[Authorize(Policy = "Customer")]
 public class OrdersController : ControllerBase
 {

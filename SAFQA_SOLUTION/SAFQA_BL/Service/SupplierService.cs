@@ -1,4 +1,6 @@
-﻿using SAFQA_BL.Interface;
+﻿using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
+using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
@@ -43,8 +45,20 @@ public class SupplierService : ISupplierService
         ValidateSupplier(request);
 
         var supplier = MapToModel(request);
+        try
+        {
 
-        return await _supplierRepository.CreateAsync(supplier);
+            return await _supplierRepository.CreateAsync(supplier);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task UpdateAsync(
@@ -58,8 +72,20 @@ public class SupplierService : ISupplierService
 
         var supplier = MapToModel(request);
         supplier.SupplierId = supplierId;
+        try
+        {
 
-        await _supplierRepository.UpdateAsync(supplier);
+            await _supplierRepository.UpdateAsync(supplier);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task UpdateStatusAsync(
@@ -68,8 +94,20 @@ public class SupplierService : ISupplierService
     {
         if (supplierId <= 0)
             throw new ArgumentException("Invalid supplier ID.");
+        try
+        {
 
-        await _supplierRepository.UpdateStatusAsync(supplierId, isActive);
+            await _supplierRepository.UpdateStatusAsync(supplierId, isActive);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     private static void ValidateSupplier(SupplierRequestModel request)

@@ -1,4 +1,6 @@
-﻿using SAFQA_BL.Interface;
+﻿using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
+using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
@@ -47,7 +49,20 @@ public class CategoryService : ICategoryService
     {
         Validate(category);
 
-        return await _categoryRepository.CreateAsync(MapToData(category));
+        try
+        {
+
+            return await _categoryRepository.CreateAsync(MapToData(category));
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task UpdateAsync(CategoryModel category)
@@ -57,15 +72,40 @@ public class CategoryService : ICategoryService
 
         Validate(category);
 
-        await _categoryRepository.UpdateAsync(MapToData(category));
+        try
+        {
+
+            await _categoryRepository.UpdateAsync(MapToData(category));
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task UpdateStatusAsync(int categoryId, bool isActive)
     {
         if (categoryId <= 0)
             throw new ArgumentException("Invalid category ID.");
+        try
+        {
 
-        await _categoryRepository.UpdateStatusAsync(categoryId, isActive);
+            await _categoryRepository.UpdateStatusAsync(categoryId, isActive);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     private static void Validate(CategoryModel category)
@@ -88,10 +128,7 @@ public class CategoryService : ICategoryService
         categories.Sort((a, b) =>
         {
             var sort = a.SortOrder.CompareTo(b.SortOrder);
-            return sort != 0
-                ? sort
-                : string.Compare(a.CategoryName, b.CategoryName,
-                    StringComparison.OrdinalIgnoreCase);
+            return sort != 0 ? sort: string.Compare(a.CategoryName, b.CategoryName,StringComparison.OrdinalIgnoreCase);
         });
 
         foreach (var category in categories)

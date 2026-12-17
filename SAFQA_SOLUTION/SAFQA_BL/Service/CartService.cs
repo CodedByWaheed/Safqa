@@ -1,6 +1,9 @@
-﻿using SAFQA_BL.Interface;
+﻿using SAFQA_BL.Exceptions;
+using SAFQA_BL.Interface;
 using SAFQA_BL.Models.Cart;
 using SAFQA_DL.Interfaces;
+using Microsoft.Data.SqlClient;
+
 
 namespace SAFQA_BL.Services;
 
@@ -43,30 +46,71 @@ public class CartService : ICartService
         };
     }
 
-    public Task<bool> AddItemAsync(
-        int userId,
-        int productId,
-        decimal quantity)
+    public Task<bool> AddItemAsync(int userId,int productId,decimal quantity)
     {
-        return _cartRepository.AddItemAsync(userId, productId, quantity);
+        try
+        {
+            return _cartRepository.AddItemAsync(userId, productId, quantity);
+        }
+        catch (SqlException ex){
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
+        
     }
 
-    public Task UpdateItemQuantityAsync(
-        int userId,
-        int productId,
-        decimal quantity)
+    public Task UpdateItemQuantityAsync(int userId,int productId,decimal quantity)
     {
-        return _cartRepository.UpdateItemQuantityAsync(
-            userId, productId, quantity);
+        try
+        {
+        return _cartRepository.UpdateItemQuantityAsync(userId, productId, quantity);
+        }
+        catch (SqlException ex){
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task RemoveItemAsync(int userId, int productId)
     {
+        try
+        {
         return _cartRepository.RemoveItemAsync(userId, productId);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task ClearAsync(int userId)
     {
+        try
+        {
         return _cartRepository.ClearAsync(userId);
+
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 }

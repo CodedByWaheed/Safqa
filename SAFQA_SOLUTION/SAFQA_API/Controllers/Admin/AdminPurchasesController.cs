@@ -9,7 +9,7 @@ using System.Security.Claims;
 namespace SAFQA_API.Controllers.Admin;
 
 [ApiController]
-//[Authorize]
+[Authorize]
 [Route("api/admin/orders/{orderId:int}")]
 public class AdminPurchasesController : ControllerBase
 {

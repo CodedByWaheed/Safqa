@@ -8,6 +8,7 @@ namespace SAFQA_API.Controllers.Admin;
 [ApiController]
 [Route("api/admin/roles")]
 //[Authorize(Policy = "ManageRoles")]
+[Authorize]
 public class RolesController : ControllerBase
 {
     private readonly IRoleService _roleService;

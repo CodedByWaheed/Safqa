@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
+using SAFQA_BL.Exceptions;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 using SAFQA_BL.Models.Orders.Admin;
@@ -35,10 +37,20 @@ public class OrderService : IOrderService
         if (request.CustomerNotes?.Length > 500)
             throw new ArgumentException(
                 "Customer notes cannot exceed 500 characters.");
+        try
+        {
 
-        return await _orderRepository.CreateOrderAsync(
-            userId,
-            request.CustomerNotes);
+        return await _orderRepository.CreateOrderAsync(userId,request.CustomerNotes);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task<OrderListResponseModel> GetOrdersAsync(int userId,byte? status,int page,int pageSize)
@@ -142,8 +154,20 @@ public class OrderService : IOrderService
             throw new ArgumentException("Duplicate order item IDs are not allowed.");
 
         string json = JsonSerializer.Serialize(items, JsonOptions);
+        try
+        {
 
-        await _orderRepository.SetAvailabilityAsync(orderId, json);
+            await _orderRepository.SetAvailabilityAsync(orderId, json);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task SetItemDecisionAsync(
@@ -171,9 +195,20 @@ public class OrderService : IOrderService
             throw new ArgumentException("Duplicate order item IDs are not allowed.");
 
         string json = JsonSerializer.Serialize(items, JsonOptions);
+        try
+        {
 
-        await _orderRepository.SetItemDecisionAsync(
-            orderId, json, adminUserId);
+            await _orderRepository.SetItemDecisionAsync(orderId, json, adminUserId);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task SetPricingAsync(int orderId, PricingRequest request)
@@ -200,12 +235,20 @@ public class OrderService : IOrderService
         }
 
         string json = JsonSerializer.Serialize(request.Items, JsonOptions);
+        try
+        {
 
-        await _orderRepository.SetPricingAsync(
-            orderId,
-            json,
-            request.DeliveryFee,
-            request.RequiredAdvanceAmount);
+            await _orderRepository.SetPricingAsync(orderId,json,request.DeliveryFee,request.RequiredAdvanceAmount);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task RecordCustomerApprovalAsync(
@@ -230,17 +273,23 @@ public class OrderService : IOrderService
         }
 
         string sellerName =_configuration["Orders:SellerName"] ?? throw new InvalidOperationException("Orders:SellerName is missing from configuration.");
+        try
+        {
 
-        await _orderRepository.RecordCustomerApprovalAsync(
-            orderId,
-            request.Approved,
-            adminUserId,
-            sellerName,
-            request.Notes);
+            await _orderRepository.RecordCustomerApprovalAsync(orderId,request.Approved,adminUserId,sellerName,request.Notes);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
-    public async Task CreateOrderNoteAsync(
-        int orderId, int userId, string note)
+    public async Task CreateOrderNoteAsync(int orderId, int userId, string note)
     {
         if (orderId <= 0 || userId <= 0)
             throw new ArgumentException("Invalid order or user ID.");
@@ -250,8 +299,20 @@ public class OrderService : IOrderService
 
         if (note.Length > 1000)
             throw new ArgumentException("Note cannot exceed 1000 characters.");
+        try
+        {
 
-        await _orderRepository.CreateOrderNoteAsync(orderId, userId, note);
+            await _orderRepository.CreateOrderNoteAsync(orderId, userId, note);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task<List<OrderNoteDetails>> GetOrderNotesAsync(
@@ -284,6 +345,8 @@ public class OrderService : IOrderService
         byte purchasedStatus = GetPurchaseStatus("Purchased");
         byte plannedStatus = GetPurchaseStatus("Planned");
         byte cancelledStatus = GetPurchaseStatus("Cancelled");
+        try
+        {
 
         await _orderRepository.DecideCancellationAsync(
             orderId,
@@ -293,6 +356,16 @@ public class OrderService : IOrderService
             purchasedStatus,
             plannedStatus,
             cancelledStatus);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     private byte GetPurchaseStatus(string key)

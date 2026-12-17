@@ -4,11 +4,12 @@ using SAFQA_BL.DTOs.Cart;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Models.Cart;
 using System.Security.Claims;
-
+ 
 namespace SAFQA_API.Controllers;
 
 [ApiController]
 [Route("api/cart")]
+[Authorize] 
 //[Authorize(Policy = "Customer")]
 public class CartController : ControllerBase
 {

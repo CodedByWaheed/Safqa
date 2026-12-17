@@ -1,17 +1,12 @@
-﻿using SAFQA_BL.DTOs.UserDTO;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
+using SAFQA_BL.DTOs.UserDTO;
+using SAFQA_BL.Exceptions;
 using SAFQA_BL.Interface;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
 
-
-using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace SAFQA_BL.Service
 {
@@ -61,15 +56,18 @@ namespace SAFQA_BL.Service
         {
             ValidateUserFields(dto.FullName, dto.Email, dto.Phone);
 
-            if (string.IsNullOrWhiteSpace(dto.Password) ||
-                dto.Password.Length < 8)
-                throw new ArgumentException(
-                    "Password must be at least 8 characters.");
+            if (string.IsNullOrWhiteSpace(dto.Password) ||dto.Password.Length < 8)
+                throw new ValidationException("Password must be at least 8 characters.");
 
             var email = NormalizeEmail(dto.Email);
 
             if (await _repository.EmailExistsAsync(email))
-                throw new InvalidOperationException("Email already exists.");
+                throw new DuplicateResourceException("User", "email");
+
+            if (string.IsNullOrWhiteSpace(email) ||email.Trim().Length > 254 ||!email.Contains('@'))
+            {
+                throw new ValidationException("Invalid email format.");
+            }
 
             var user = new UserDataModel
             {
@@ -84,17 +82,27 @@ namespace SAFQA_BL.Service
 
             user.PasswordHash =_passwordHasher.HashPassword(user, dto.Password);
 
-            return await _repository.CreateAsync(user);
+            try 
+            { 
+                return await _repository.CreateAsync(user);
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
         }
 
         public async Task<int> CreateAdminUserAsync(AdminCreateUserDto dto)
         {
             ValidateUserFields(dto.FullName, dto.Email, dto.Phone);
 
-            if (string.IsNullOrWhiteSpace(dto.Password) ||
-                dto.Password.Length < 8)
-                throw new ArgumentException(
-                    "Password must be at least 8 characters.");
+            if (string.IsNullOrWhiteSpace(dto.Password) ||dto.Password.Length < 8)
+                throw new ArgumentException("Password must be at least 8 characters.");
 
             if (dto.RoleId <= 0)
                 throw new ArgumentException("Invalid RoleId.");
@@ -116,10 +124,19 @@ namespace SAFQA_BL.Service
                 IsActive = true
             };
 
-            user.PasswordHash =
-                _passwordHasher.HashPassword(user, dto.Password);
-
+            user.PasswordHash =_passwordHasher.HashPassword(user, dto.Password);
+            try {
             return await _repository.CreateAsync(user);
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
         }
 
         public async Task<bool> UpdateAdminUserAsync(int id,UpdateUserDto dto)
@@ -147,7 +164,19 @@ namespace SAFQA_BL.Service
             existing.RoleId = dto.RoleId;
 
             // Never accept PasswordHash from the request.
-            return await _repository.UpdateAsync(existing);
+            try
+            {
+                return await _repository.UpdateAsync(existing);
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
         }
 
         public async Task<bool> UpdateOwnProfileAsync(
@@ -172,7 +201,20 @@ namespace SAFQA_BL.Service
             user.Phone = NormalizePhone(dto.Phone);
 
             // RoleId and IsActive intentionally untouched.
-            return await _repository.UpdateAsync(user);
+            try
+            {
+
+                return await _repository.UpdateAsync(user);
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
         }
 
         public async Task<bool> ChangeStatusAsync(
@@ -192,8 +234,20 @@ namespace SAFQA_BL.Service
             // The rule about preventing deactivation of the last active Admin
             // requires querying role membership/permissions from Roles.
             // Implement it via RolesRepository before enabling this operation.
+            try
+            {
 
-            return await _repository.UpdateStatusAsync(targetUserId, isActive);
+                return await _repository.UpdateStatusAsync(targetUserId, isActive);
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
         }
 
         private static string NormalizeEmail(string email) =>
@@ -202,22 +256,16 @@ namespace SAFQA_BL.Service
         private static string? NormalizePhone(string? phone) =>
             string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
 
-        private static void ValidateUserFields(
-            string fullName,
-            string email,
-            string? phone)
+        private static void ValidateUserFields(string fullName,string email,string? phone)
         {
-            if (string.IsNullOrWhiteSpace(fullName) ||
-                fullName.Trim().Length > 150)
-                throw new ArgumentException("Invalid FullName.");
+            if (string.IsNullOrWhiteSpace(fullName) ||fullName.Trim().Length > 150)
+                throw new ValidationException("Invalid FullName. can not be empty or exceed 150 characters.");
 
-            if (string.IsNullOrWhiteSpace(email) ||
-                email.Trim().Length > 254 ||
-                !email.Contains('@'))
-                throw new ArgumentException("Invalid Email.");
+            if (string.IsNullOrWhiteSpace(email) ||email.Trim().Length > 254 ||!email.Contains('@'))
+                throw new ValidationException("Invalid Email. can not be empty, exceed 254 characters, or be invalid.");
 
             if (phone?.Length > 20)
-                throw new ArgumentException("Phone is too long.");
+                throw new ValidationException("Phone is too long. can not exceed 20 characters.");
         }
     }
 }

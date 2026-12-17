@@ -1,4 +1,6 @@
-﻿using SAFQA_BL.Interface;
+﻿using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
+using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
@@ -37,10 +39,20 @@ public class RoleService : IRoleService
     {
         ValidateName(roleName, 100);
         ValidateDescription(description);
+        try
+        {
 
-        return await _roleRepository.CreateAsync(
-            roleName.Trim(),
-            description?.Trim());
+            return await _roleRepository.CreateAsync(roleName.Trim(),description?.Trim());
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task UpdateAsync(
@@ -53,14 +65,24 @@ public class RoleService : IRoleService
 
         ValidateName(roleName, 100);
         ValidateDescription(description);
+        try
+        {
 
-        var updated = await _roleRepository.UpdateAsync(
-            roleId,
-            roleName.Trim(),
-            description?.Trim());
+            var updated = await _roleRepository.UpdateAsync(roleId,roleName.Trim(),description?.Trim());
+            if (!updated)
+                throw new KeyNotFoundException("Role not found.");
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
 
-        if (!updated)
-            throw new KeyNotFoundException("Role not found.");
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
+
+       
     }
 
     public async Task AssignPermissionsAsync(int roleId,IEnumerable<int> permissionIds)
@@ -73,8 +95,20 @@ public class RoleService : IRoleService
         if (ids.Any(id => id <= 0)) throw new ArgumentException("Invalid permission ID.");
 
         if (ids.Distinct().Count() != ids.Count) throw new ArgumentException("Duplicate permission IDs.");
+        try
+        {
 
-        await _roleRepository.AssignPermissionsAsync(roleId, ids);
+            await _roleRepository.AssignPermissionsAsync(roleId, ids);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     private static RoleModel MapToModel(RoleDataModel data)

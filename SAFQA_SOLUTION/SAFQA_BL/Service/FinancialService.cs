@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Models.Finance;
 using SAFQA_DL.Interfaces;
@@ -39,16 +41,28 @@ public class FinancialService : IFinancialService
         if (request.TransactionReference?.Length > 100 ||
             request.Notes?.Length > 500)
             throw new ArgumentException("Payment text fields exceed allowed length.");
+        try
+        {
 
-        return await _repository.RecordPaymentAsync(
-            orderId,
-            adminUserId,
-            request.PaymentType,
-            request.PaymentMethod,
-            request.Amount,
-            request.TransactionReference,
-            request.Notes,
-            request.PaidAt);
+            return await _repository.RecordPaymentAsync(
+                orderId,
+                adminUserId,
+                request.PaymentType,
+                request.PaymentMethod,
+                request.Amount,
+                request.TransactionReference,
+                request.Notes,
+                request.PaidAt);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task DecidePaymentAsync(
@@ -67,10 +81,22 @@ public class FinancialService : IFinancialService
 
         if (request.RejectionReason?.Length > 500)
             throw new ArgumentException("Rejection reason is too long.");
+        try
+        {
 
-        return _repository.DecidePaymentAsync(
-            orderId, paymentId, adminUserId,
-            request.Approved, request.RejectionReason);
+            return _repository.DecidePaymentAsync(
+                orderId, paymentId, adminUserId,
+                request.Approved, request.RejectionReason);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task<List<PaymentRecord>> GetPaymentsAsync(
@@ -94,10 +120,22 @@ public class FinancialService : IFinancialService
         ValidatePurchase(request);
 
         string json = JsonSerializer.Serialize(request.Items, JsonOptions);
+        try
+        {
 
-        return await _repository.CreatePurchaseAsync(
-            orderId, adminUserId, request.SupplierId,
-            json, request.Notes);
+            return await _repository.CreatePurchaseAsync(
+                orderId, adminUserId, request.SupplierId,
+                json, request.Notes);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task UpdatePlannedPurchaseAsync(
@@ -108,15 +146,41 @@ public class FinancialService : IFinancialService
 
         string json = JsonSerializer.Serialize(request.Items, JsonOptions);
 
-        await _repository.UpdatePlannedPurchaseAsync(
-            purchaseId, adminUserId, request.SupplierId,
-            json, request.Notes);
+        try
+        {
+
+            await _repository.UpdatePlannedPurchaseAsync(
+                purchaseId, adminUserId, request.SupplierId,
+                json, request.Notes);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task CompletePurchaseAsync(int purchaseId, int adminUserId)
     {
         ValidateIds(purchaseId, adminUserId);
-        return _repository.CompletePurchaseAsync(purchaseId, adminUserId);
+        try
+        {
+
+            return _repository.CompletePurchaseAsync(purchaseId, adminUserId);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task<List<PurchaseRecord>> GetPurchasesAsync(
@@ -140,10 +204,22 @@ public class FinancialService : IFinancialService
         if (request.RefundReason.Length > 500 ||
             request.Notes?.Length > 500)
             throw new ArgumentException("Refund text fields are too long.");
+        try
+        {
 
-        return await _repository.CreateRefundAsync(
-            orderId, request.PaymentId, adminUserId,
-            request.Amount, request.RefundReason, request.Notes);
+            return await _repository.CreateRefundAsync(
+                orderId, request.PaymentId, adminUserId,
+                request.Amount, request.RefundReason, request.Notes);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task DecideRefundAsync(
@@ -163,11 +239,23 @@ public class FinancialService : IFinancialService
             request.TransactionReference?.Length > 100 ||
             request.Notes?.Length > 500)
             throw new ArgumentException("Refund decision fields are too long.");
+        try
+        {
 
-        return _repository.DecideRefundAsync(
-            orderId, refundId, adminUserId,
-            request.Approved, request.RejectionReason,
-            request.TransactionReference, request.Notes);
+            return _repository.DecideRefundAsync(
+                orderId, refundId, adminUserId,
+                request.Approved, request.RejectionReason,
+                request.TransactionReference, request.Notes);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task<List<RefundRecord>> GetRefundsAsync(

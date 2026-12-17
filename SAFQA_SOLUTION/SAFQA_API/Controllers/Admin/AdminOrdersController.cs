@@ -12,7 +12,7 @@ namespace SAFQA_API.Controllers;
 
 [ApiController]
 [Route("api/admin/orders")]
-//  [Authorize]
+[Authorize]
 public class AdminOrdersController : ControllerBase
 {
     private readonly IOrderService _orderService;

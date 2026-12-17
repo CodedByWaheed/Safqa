@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
 using SAFQA_BL.Interfaces.Auth;
 using SAFQA_BL.Models.Auth;
 using SAFQA_DL.Interfaces;
@@ -31,15 +33,27 @@ namespace SAFQA_BL.Services.Auth
                 TokenHash = HashToken(rawToken),
                 ExpiresAt = expiresAt
             };
-
-            await _refreshTokenRepository.CreateAsync(tokenModel);
-
-            return new RefreshTokenResult
+            try
             {
-                UserId = userId,
-                RefreshToken = rawToken,
-                ExpiresAt = expiresAt
-            };
+
+                await _refreshTokenRepository.CreateAsync(tokenModel);
+
+                return new RefreshTokenResult
+                {
+                    UserId = userId,
+                    RefreshToken = rawToken,
+                    ExpiresAt = expiresAt
+                };
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
         }
 
         public async Task<RefreshTokenResult?> RotateAsync(string refreshToken)
@@ -71,13 +85,25 @@ namespace SAFQA_BL.Services.Auth
                 TokenHash = HashToken(newRawToken),
                 ExpiresAt = newExpiresAt
             };
+            try
+            {
 
             var rotated = await _refreshTokenRepository.RotateAsync(
                 existingToken.RefreshTokenId,
                 newToken);
-
             if (!rotated)
                 return null;
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
+
 
             return new RefreshTokenResult
             {
@@ -105,10 +131,22 @@ namespace SAFQA_BL.Services.Auth
 
             if (existingToken.RevokedAt.HasValue)
                 return false;
+            try
+            {
+                return await _refreshTokenRepository.RevokeAsync(
+                    existingToken.RefreshTokenId,
+                    userId);
 
-            return await _refreshTokenRepository.RevokeAsync(
-                existingToken.RefreshTokenId,
-                userId);
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
         }
 
         private static string GenerateRefreshToken()

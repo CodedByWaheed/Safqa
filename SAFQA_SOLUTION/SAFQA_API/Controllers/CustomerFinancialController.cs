@@ -7,7 +7,7 @@ using System.Security.Claims;
 namespace SAFQA_API.Controllers;
 
 [ApiController]
-//[Authorize]
+[Authorize]
 [Route("api/orders/{orderId:int}")]
 public class CustomerFinancialController : ControllerBase
 {

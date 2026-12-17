@@ -8,6 +8,7 @@ namespace SAFQA_API.Controllers;
 
 [ApiController]
 [Route("api/Categories")]
+[Authorize]
 public class CategoriesController : ControllerBase
 {
     private readonly ICategoryService _categoryService;

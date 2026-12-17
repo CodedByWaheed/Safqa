@@ -1,4 +1,6 @@
-﻿using SAFQA_BL.Interface;
+﻿using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
+using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
@@ -32,10 +34,20 @@ public class PermissionService : IPermissionService
         string? description)
     {
         Validate(permissionName, description);
+        try
+        {
 
-        return await _permissionRepository.CreateAsync(
-            permissionName.Trim(),
-            description?.Trim());
+            return await _permissionRepository.CreateAsync(permissionName.Trim(),description?.Trim());
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public async Task UpdateAsync(
@@ -47,14 +59,26 @@ public class PermissionService : IPermissionService
             throw new ArgumentException("Invalid permission ID.");
 
         Validate(permissionName, description);
+        try
+        {
 
-        var updated = await _permissionRepository.UpdateAsync(
-            permissionId,
-            permissionName.Trim(),
-            description?.Trim());
-
+            var updated = await _permissionRepository.UpdateAsync(
+                permissionId,
+                permissionName.Trim(),
+                description?.Trim());
         if (!updated)
             throw new KeyNotFoundException("Permission not found.");
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
+
     }
 
     private static void Validate(

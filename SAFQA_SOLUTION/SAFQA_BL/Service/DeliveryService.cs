@@ -1,4 +1,6 @@
-﻿using SAFQA_BL.Interface;
+﻿using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
+using SAFQA_BL.Interface;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
 using SAFQA_DL.Models.Reports;
@@ -87,10 +89,22 @@ public class DeliveryService : IDeliveryService
         if (string.IsNullOrWhiteSpace(courierPhone) ||
             courierPhone.Trim().Length > 20)
             throw new ArgumentException("Valid courier phone is required.");
+        try
+        {
 
-        return _repository.AssignDeliveryAsync(
-            orderId, courierName.Trim(), courierPhone.Trim(),
-            actorUserId, ipAddress);
+            return _repository.AssignDeliveryAsync(
+                orderId, courierName.Trim(), courierPhone.Trim(),
+                actorUserId, ipAddress);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task SetDeliveryStatusAsync(
@@ -112,11 +126,23 @@ public class DeliveryService : IDeliveryService
         if (notes?.Length > 500)
             throw new ArgumentException(
                 "Notes cannot exceed 500 characters.");
+        try
+        {
 
-        return _repository.SetDeliveryStatusAsync(
-            deliveryId, status,
-            string.IsNullOrWhiteSpace(notes) ? null : notes.Trim(),
-            actorUserId, ipAddress);
+            return _repository.SetDeliveryStatusAsync(
+                deliveryId, status,
+                string.IsNullOrWhiteSpace(notes) ? null : notes.Trim(),
+                actorUserId, ipAddress);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     

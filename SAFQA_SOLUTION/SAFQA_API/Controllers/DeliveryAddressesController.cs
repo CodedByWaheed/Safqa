@@ -9,6 +9,7 @@ namespace SAFQA_API.Controllers;
 
 [ApiController]
 [Route("api")]
+[Authorize]
 //[Authorize(Policy = "Customer")]
 public class DeliveryAddressesController : ControllerBase
 {

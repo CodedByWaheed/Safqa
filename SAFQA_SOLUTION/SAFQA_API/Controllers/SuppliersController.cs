@@ -10,6 +10,7 @@ namespace SAFQA_API.Controllers;
 
 [ApiController]
 [Route("api/admin/suppliers")]
+[Authorize]
 //[Authorize(Policy = "Admin")]
 public class SuppliersController : ControllerBase
 {

@@ -1,4 +1,6 @@
-﻿using SAFQA_BL.Interface;
+﻿using Microsoft.Data.SqlClient;
+using SAFQA_BL.Exceptions;
+using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 using SAFQA_BL.Models.Product;
 using SAFQA_DL.Interfaces;
@@ -43,51 +45,83 @@ public class ProductService : IProductService
     public Task<int> CreateAsync(ProductCreateModel model)
     {
         Validate(model);
-
-        return _repository.CreateAsync(new ProductCreateDataModel
+        try
         {
-            CategoryId = model.CategoryId,
-            UnitId = model.UnitId,
-            ProductName = model.ProductName.Trim(),
-            Description = model.Description,
-            URL= model.URL,
-            MinimumQuantity = model.MinimumQuantity,
-            MinPrice = model.MinPrice,
-            MaxPrice = model.MaxPrice
-        });
+            return _repository.CreateAsync(new ProductCreateDataModel
+            {
+                CategoryId = model.CategoryId,
+                UnitId = model.UnitId,
+                ProductName = model.ProductName.Trim(),
+                Description = model.Description,
+                URL= model.URL,
+                MinimumQuantity = model.MinimumQuantity,
+                MinPrice = model.MinPrice,
+                MaxPrice = model.MaxPrice
+            });
+        }catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task UpdateAsync(ProductUpdateModel model)
     {
         Validate(model);
-
-        return _repository.UpdateAsync(new ProductUpdateDataModel
+        try
         {
-            ProductId = model.ProductId,
-            CategoryId = model.CategoryId,
-            UnitId = model.UnitId,
-            ProductName = model.ProductName.Trim(),
-            Description = model.Description,
-            URL = model.URL,
-            MinimumQuantity = model.MinimumQuantity,
-            MinPrice = model.MinPrice,
-            MaxPrice = model.MaxPrice
-        });
+
+            return _repository.UpdateAsync(new ProductUpdateDataModel
+            {
+                ProductId = model.ProductId,
+                CategoryId = model.CategoryId,
+                UnitId = model.UnitId,
+                ProductName = model.ProductName.Trim(),
+                Description = model.Description,
+                URL = model.URL,
+                MinimumQuantity = model.MinimumQuantity,
+                MinPrice = model.MinPrice,
+                MaxPrice = model.MaxPrice
+            });
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
     public Task SetImageAsync(int productId, string imageUrl)
     {
         if (string.IsNullOrWhiteSpace(imageUrl))
             throw new ArgumentException("Image URL is required.");
+        try
+        {
 
-        return _repository.SetImageAsync(productId, imageUrl);
+            return _repository.SetImageAsync(productId, imageUrl);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
     }
 
-    public Task DeleteImageAsync(int productId) =>
-        _repository.DeleteImageAsync(productId);
+    public Task DeleteImageAsync(int productId) => _repository.DeleteImageAsync(productId);
 
-    public Task SetStatusAsync(int productId, bool isActive) =>
-        _repository.SetStatusAsync(productId, isActive);
+    public Task SetStatusAsync(int productId, bool isActive) => _repository.SetStatusAsync(productId, isActive);
 
     private static void Validate(ProductCreateModel model)
     {
