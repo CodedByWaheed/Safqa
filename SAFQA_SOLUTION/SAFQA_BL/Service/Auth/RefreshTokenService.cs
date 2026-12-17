@@ -14,7 +14,7 @@ namespace SAFQA_BL.Services.Auth
     {
         private readonly IRefreshTokenRepository _refreshTokenRepository;
 
-        private static readonly TimeSpan TokenLifetime = TimeSpan.FromDays(7);
+        private static readonly TimeSpan TokenLifetime = TimeSpan.FromDays(30);
 
         public RefreshTokenService(IRefreshTokenRepository refreshTokenRepository)
         {
@@ -38,12 +38,7 @@ namespace SAFQA_BL.Services.Auth
 
                 await _refreshTokenRepository.CreateAsync(tokenModel);
 
-                return new RefreshTokenResult
-                {
-                    UserId = userId,
-                    RefreshToken = rawToken,
-                    ExpiresAt = expiresAt
-                };
+               
             }
             catch (SqlException ex)
             {
@@ -54,6 +49,13 @@ namespace SAFQA_BL.Services.Auth
 
                 throw;
             }
+
+            return new RefreshTokenResult
+            {
+                UserId = userId,
+                RefreshToken = rawToken,
+                ExpiresAt = expiresAt
+            };
         }
 
         public async Task<RefreshTokenResult?> RotateAsync(string refreshToken)

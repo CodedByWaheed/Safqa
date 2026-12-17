@@ -49,13 +49,9 @@ namespace SAFQA_BL.Services
                 user.RoleId.ToString()  ,
                 user.PermissionMask);
 
-            var refreshToken =
-                await _refreshTokenService.IssueAsync(user.UserId);
+            var refreshToken = await _refreshTokenService.IssueAsync(user.UserId);
 
-            return new AuthResponse(
-                accessToken,
-                refreshToken.RefreshToken,
-                900);
+            return new AuthResponse(accessToken,refreshToken.RefreshToken,900);
         }
 
         public async Task<AuthResponse?> RefreshTokenAsync(
