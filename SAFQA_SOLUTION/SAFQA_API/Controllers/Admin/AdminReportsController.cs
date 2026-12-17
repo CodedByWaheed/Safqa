@@ -10,9 +10,9 @@ namespace SAFQA_API.Controllers.Admin;
 [Route("api/admin/reports")]
 public class AdminReportsController : ControllerBase
 {
-    private readonly IAdminOperationsService _service;
+    private readonly IReportsService _service;
 
-    public AdminReportsController(IAdminOperationsService service)
+    public AdminReportsController(IReportsService service)
     {
         _service = service;
     }

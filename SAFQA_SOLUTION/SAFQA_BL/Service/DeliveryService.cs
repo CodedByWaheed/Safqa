@@ -2,14 +2,15 @@
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
 using SAFQA_DL.Models.Reports;
+using SAFQA_DL.Repositories;
 
 namespace SAFQA_BL.Services;
 
-public class AdminOperationsService : IAdminOperationsService
+public class DeliveryService : IDeliveryService
 {
-    private readonly IAdminOperationsRepository _repository;
+    private readonly IDeliveryRepository _repository;
 
-    public AdminOperationsService(IAdminOperationsRepository repository)
+    public DeliveryService(IDeliveryRepository repository)
     {
         _repository = repository;
     }
@@ -118,67 +119,5 @@ public class AdminOperationsService : IAdminOperationsService
             actorUserId, ipAddress);
     }
 
-    public Task<OrdersTotalReportModel> GetOrdersTotalAsync(
-        int actorUserId, DateTime? fromDate, DateTime? toDate)
-    {
-        ValidateActor(actorUserId);
-        ValidatePeriod(fromDate, toDate);
-        return _repository.GetOrdersTotalAsync(actorUserId, fromDate, toDate);
-    }
-
-    public Task<List<OrdersByStatusReportModel>> GetOrdersByStatusAsync(
-        int actorUserId, DateTime? fromDate, DateTime? toDate)
-    {
-        ValidateActor(actorUserId);
-        ValidatePeriod(fromDate, toDate);
-        return _repository.GetOrdersByStatusAsync(actorUserId, fromDate, toDate);
-    }
-
-    public Task<OrdersValueReportModel> GetOrdersValueAsync(
-        int actorUserId, DateTime? fromDate, DateTime? toDate)
-    {
-        ValidateActor(actorUserId);
-        ValidatePeriod(fromDate, toDate);
-        return _repository.GetOrdersValueAsync(actorUserId, fromDate, toDate);
-    }
-
-    public Task<PurchasesTotalReportModel> GetPurchasesTotalAsync(
-        int actorUserId, DateTime? fromDate, DateTime? toDate)
-    {
-        ValidateActor(actorUserId);
-        ValidatePeriod(fromDate, toDate);
-        return _repository.GetPurchasesTotalAsync(actorUserId, fromDate, toDate);
-    }
-
-    public Task<InitialProductMarginReportModel> GetInitialProductMarginAsync(
-        int actorUserId, DateTime? fromDate, DateTime? toDate)
-    {
-        ValidateActor(actorUserId);
-        ValidatePeriod(fromDate, toDate);
-        return _repository.GetInitialProductMarginAsync(actorUserId, fromDate, toDate);
-    }
-
-    public Task<List<TopProductReportModel>> GetTopProductsAsync(
-        int actorUserId, DateTime? fromDate, DateTime? toDate)
-    {
-        ValidateActor(actorUserId);
-        ValidatePeriod(fromDate, toDate);
-        return _repository.GetTopProductsAsync(actorUserId, fromDate, toDate);
-    }
-
-    public Task<List<PurchasesBySupplierReportModel>> GetPurchasesBySupplierAsync(
-        int actorUserId, DateTime? fromDate, DateTime? toDate)
-    {
-        ValidateActor(actorUserId);
-        ValidatePeriod(fromDate, toDate);
-        return _repository.GetPurchasesBySupplierAsync(actorUserId, fromDate, toDate);
-    }
-
-    public Task<RevenueBreakdownReportModel> GetRevenueBreakdownAsync(
-        int actorUserId, DateTime? fromDate, DateTime? toDate)
-    {
-        ValidateActor(actorUserId);
-        ValidatePeriod(fromDate, toDate);
-        return _repository.GetRevenueBreakdownAsync(actorUserId, fromDate, toDate);
-    }
+    
 }

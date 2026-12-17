@@ -11,9 +11,9 @@ namespace SAFQA_API.Controllers.Admin;
 [Route("api/admin")]
 public class AdminDeliveriesController : ControllerBase
 {
-    private readonly IAdminOperationsService _service;
+    private readonly IDeliveryService _service;
 
-    public AdminDeliveriesController(IAdminOperationsService service)
+    public AdminDeliveriesController(IDeliveryService service)
     {
         _service = service;
     }
