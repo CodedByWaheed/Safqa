@@ -10,6 +10,7 @@ using SAFQA_BL.Service;
 using SAFQA_BL.Services;
 using SAFQA_BL.Services.Auth;
 using SAFQA_DL.Data;
+using SAFQA_API.Middleware;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
 using SAFQA_DL.Repositories;
@@ -153,6 +154,7 @@ builder.Services.AddScoped<IReportsService, ReportsService>();
 
 var app = builder.Build();
 
+app.UseMiddleware<GlobalExceptionMiddleware>();
 // Configure the HTTP request pipeline.
 //if (app.Environment.IsDevelopment())
 {
