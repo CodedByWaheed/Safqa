@@ -32,14 +32,14 @@ public class UsersController : ControllerBase
     }
 
     // Admin only: protect with actual permission policy.
-    //[Authorize(Policy = "ManageUsers")]
+    [Authorize(Roles = "2")]
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
         return Ok(await _userService.GetAllAsync());
     }
 
-    //[Authorize(Policy = "ManageUsers")]
+    [Authorize(Roles = "2")]
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -56,7 +56,7 @@ public class UsersController : ControllerBase
     //    return CreatedAtAction(nameof(GetById), new { id }, new { id });
     //}
 
-    //[Authorize(Policy = "ManageUsers")]
+    [Authorize(Roles = "2")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> AdminUpdate(
         int id,
@@ -68,7 +68,6 @@ public class UsersController : ControllerBase
     }
 
     // Profile: userId comes from authenticated claims, never from body.
-    //[Authorize]
     [HttpPut("me")]
     public async Task<IActionResult> UpdateMyProfile(UpdateProfileDto dto)
     {
@@ -85,7 +84,7 @@ public class UsersController : ControllerBase
         return updated ? NoContent() : NotFound();
     }
 
-    //[Authorize(Policy = "ManageUsers")]
+    [Authorize(Roles = "2")]
     [HttpPut("{id:int}/status")]
     public async Task<IActionResult> ChangeStatus(
         int id,
@@ -97,6 +96,7 @@ public class UsersController : ControllerBase
 
         if (!int.TryParse(claim, out var adminId))
             return Unauthorized();
+
 
         var updated = await _userService.ChangeStatusAsync(
             id, adminId, dto.IsActive);

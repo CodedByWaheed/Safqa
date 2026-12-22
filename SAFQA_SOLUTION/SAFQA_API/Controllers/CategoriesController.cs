@@ -30,9 +30,8 @@ public class CategoriesController : ControllerBase
 
     // Create category
     [HttpPost("admin/categories")]
-    //[Authorize(Policy = "ManageCategories")]
-    public async Task<IActionResult> Create(
-        [FromBody] CreateCategoryRequest request)
+    [Authorize(Roles = "2,3")]
+    public async Task<IActionResult> Create([FromBody] CreateCategoryRequest request)
     {
         var model = new CategoryModel
         {
@@ -50,10 +49,8 @@ public class CategoriesController : ControllerBase
 
     // Update category details
     [HttpPut("admin/categories/{categoryId:int}")]
-   // [Authorize(Policy = "ManageCategories")]
-    public async Task<IActionResult> Update(
-        int categoryId,
-        [FromBody] UpdateCategoryRequest request)
+    [Authorize(Roles = "2,3")]
+    public async Task<IActionResult> Update(int categoryId,[FromBody] UpdateCategoryRequest request)
     {
         var model = new CategoryModel
         {
@@ -71,10 +68,8 @@ public class CategoriesController : ControllerBase
 
     // Activate / deactivate
     [HttpPut("admin/categories/{categoryId:int}/status")]
-    //[Authorize(Policy = "ManageCategories")]
-    public async Task<IActionResult> UpdateStatus(
-        int categoryId,
-        [FromBody] UpdateCategoryStatusRequest request)
+    [Authorize(Roles = "2,3")]
+    public async Task<IActionResult> UpdateStatus(int categoryId,[FromBody] UpdateCategoryStatusRequest request)
     {
         await _categoryService.UpdateStatusAsync(
             categoryId,

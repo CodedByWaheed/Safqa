@@ -1,8 +1,12 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using SAFQA_API.Authorization;
+using SAFQA_API.Middleware;
+using SAFQA_BL.enums;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Interfaces.Auth;
 using SAFQA_BL.Models;
@@ -10,7 +14,6 @@ using SAFQA_BL.Service;
 using SAFQA_BL.Services;
 using SAFQA_BL.Services.Auth;
 using SAFQA_DL.Data;
-using SAFQA_API.Middleware;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
 using SAFQA_DL.Repositories;
@@ -150,7 +153,64 @@ builder.Services.AddScoped<IDeliveryService, DeliveryService>();
 builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
 builder.Services.AddScoped<IReportsService, ReportsService>();
 
+builder.Services.AddSingleton<IAuthorizationHandler, AuthrizeUserPolicyHandler>();
 
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Products", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageProducts)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Categories", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageCategories)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Orders", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageOrders)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Payments", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManagePayments)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Purchases", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManagePurchases)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Deliveries", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageDeliveries)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Suppliers", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageSuppliers)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Users", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageUsers)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Roles", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageRoles)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AuditLogs", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageAuditLogs)));
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Reports", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ViewReports)));
+}); 
 
 var app = builder.Build();
 

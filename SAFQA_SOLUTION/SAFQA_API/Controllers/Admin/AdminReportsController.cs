@@ -6,7 +6,7 @@ using SAFQA_BL.Interface;
 namespace SAFQA_API.Controllers.Admin;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = "2 , 3")]
 [Route("api/admin/reports")]
 public class AdminReportsController : ControllerBase
 {

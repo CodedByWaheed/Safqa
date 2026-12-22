@@ -53,12 +53,13 @@ public class DeliveryAddressesController : ControllerBase
         return Ok(response);
     }
 
-    [HttpPut("customers/delivery-address")]
+    [HttpPut("delivery-address")]
     [ProducesResponseType(typeof(DeliveryAddressResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(DeliveryAddressResponseDto),StatusCodes.Status201Created)]
-    public async Task<IActionResult> SaveDeliveryAddress([FromQuery] int userId,[FromBody] DeliveryAddressRequestDto request)
+    public async Task<IActionResult> SaveDeliveryAddress([FromQuery] int userId,[FromBody] DeliveryAddressRequestDto request , [FromServices] IAuthorizationService authorizationService)
     {
         var currentUserId = GetCurrentUserId();
+
 
         if (currentUserId is null)
             return Unauthorized();
@@ -67,8 +68,12 @@ public class DeliveryAddressesController : ControllerBase
           The contract requires query userId to match the JWT identity.
           Never trust the query parameter as the actual identity.
         */
-        if (userId != currentUserId.Value)
-            return Forbid();
+        //if (userId != currentUserId.Value)
+        //    return Forbid();
+        var authresult = await authorizationService.AuthorizeAsync(User, userId, "deliveries");
+
+        if (!authresult.Succeeded)
+            return Forbid(); // 403
 
         try
         {

@@ -211,6 +211,18 @@ public class OrderRepository : IOrderRepository
         return order;
     }
 
+    public async Task<int?> GetUserIdByOrderIdAsync(int OrderId)
+    {
+        await using var connection = _connectionFactory.CreateConnection();
+        await connection.OpenAsync();
+        await using var command = new SqlCommand("select UserId from Orders where OrderId = @OrderId", connection);
+       
+        command.Parameters.Add("@OrderId", SqlDbType.Int).Value = OrderId;
+        await using var reader = await command.ExecuteReaderAsync();
+        if (!await reader.ReadAsync())
+            return null;
+        return reader.GetInt32(reader.GetOrdinal("UserId"));
+    }
     public async Task<List<OrderStatusHistoryModel>> GetStatusHistoryAsync(int orderId,int userId)
     {
         var history = new List<OrderStatusHistoryModel>();

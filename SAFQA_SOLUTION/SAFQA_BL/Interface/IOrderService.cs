@@ -21,9 +21,9 @@ public interface IOrderService
         int orderId,
         int userId);
 
-    Task<List<OrderStatusHistoryModel>> GetStatusHistoryAsync(
-        int orderId,
-        int userId);
+    Task<int?> GetUserIdByOrderIdAsync(int OrderId);
+
+    Task<List<OrderStatusHistoryModel>> GetStatusHistoryAsync(int orderId,int userId);
 
 
     Task<List<AdminOrderListItem>> GetAdminOrdersAsync(

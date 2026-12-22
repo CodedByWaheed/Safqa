@@ -188,7 +188,7 @@ namespace SAFQA_DL.Repositories
             return (int)returnParam.Value > 0;
         }
 
-        private static UserDataModel MapUser(SqlDataReader reader)
+        private static UserDataModel MapUser(SqlDataReader reader, bool PermissionsIncluded = true)
         {
             //return new UserModel
             //{
@@ -209,15 +209,17 @@ namespace SAFQA_DL.Repositories
                 FullName = reader.GetString(reader.GetOrdinal("FullName")),
                 Email = reader.GetString(reader.GetOrdinal("Email")),
                 PasswordHash = reader.GetString(reader.GetOrdinal("PasswordHash")),
-                Phone = reader.IsDBNull(reader.GetOrdinal("Phone"))? null: reader.GetString(reader.GetOrdinal("Phone")),
+                Phone = reader.IsDBNull(reader.GetOrdinal("Phone")) ? null : reader.GetString(reader.GetOrdinal("Phone")),
 
                 RoleId = reader.GetInt32(reader.GetOrdinal("RoleId")),
                 //RoleName = reader.GetString(reader.GetOrdinal("RoleName")),
-                //PermissionMask = reader.GetInt64(reader.GetOrdinal("PermissionMask")),
 
+                // PermissionMask = PermissionsIncluded ?? reader.GetInt64(reader.GetOrdinal("PermissionMask")) : 0,
+
+                PermissionMask = PermissionsIncluded? reader.GetInt64(reader.GetOrdinal("PermissionMask")): 0L,
                 IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive")),
                 CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
-            };
+            }; 
         }
 
     }

@@ -50,6 +50,7 @@ namespace SAFQA_API.Controllers
                 PasswordHash = user.PasswordHash,
                 Phone = user.Phone,
                 RoleId = user.RoleId,
+                PermissionMask = user.PermissionMask,
                 IsActive = user.IsActive,
                 CreatedAt = user.CreatedAt
             };

@@ -6,11 +6,11 @@ using SAFQA_API.DTOs.Suppliers;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 
-namespace SAFQA_API.Controllers;
+namespace SAFQA_API.Controllers.Admin;
 
 [ApiController]
 [Route("api/admin/suppliers")]
-[Authorize]
+[Authorize(Roles = "2,3")]
 //[Authorize(Policy = "Admin")]
 public class SuppliersController : ControllerBase
 {

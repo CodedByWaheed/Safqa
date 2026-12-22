@@ -83,6 +83,13 @@ public class OrderService : IOrderService
             }
         };
     }
+    public async Task<int?> GetUserIdByOrderIdAsync(int OrderId)
+    {
+        if (OrderId <= 0)
+            throw new ArgumentException("Invalid order ID.");
+
+        return await _orderRepository.GetUserIdByOrderIdAsync(OrderId);
+    }
 
     public Task<OrderModel?> GetOrderByIdAsync(int orderId,int userId)
     {

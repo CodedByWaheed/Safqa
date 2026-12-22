@@ -37,8 +37,7 @@ public class OrdersController : ControllerBase
     [HttpPost]
     [ProducesResponseType(typeof(CreateOrderResponseDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> CreateOrder(
-        [FromBody] CreateOrderRequestDto request)
+    public async Task<IActionResult> CreateOrder([FromBody] CreateOrderRequestDto request)
     {
         var customerId = GetCurrentCustomerId();
 
@@ -79,10 +78,7 @@ public class OrdersController : ControllerBase
     // GET: api/orders
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetMyOrders(
-        [FromQuery] byte? status,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetMyOrders([FromQuery] byte? status,[FromQuery] int page = 1,[FromQuery] int pageSize = 20)
     {
         var customerId = GetCurrentCustomerId();
 
@@ -133,7 +129,7 @@ public class OrdersController : ControllerBase
     [HttpGet("{orderId:int}")]
     [ProducesResponseType(typeof(OrderResponseDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetMyOrderById(int orderId)
+    public async Task<IActionResult> GetMyOrderById(int orderId, [FromServices] IAuthorizationService authorizationService)
     {
         var customerId = GetCurrentCustomerId();
 
@@ -143,12 +139,22 @@ public class OrdersController : ControllerBase
         if (orderId <= 0)
             return BadRequest(new { message = "Invalid order ID." });
 
-        var order = await _orderService.GetOrderByIdAsync(
-            orderId,
-            customerId.Value);
+        var order = await _orderService.GetOrderByIdAsync(orderId,customerId.Value);
+
 
         if (order is null)
             return NotFound();
+        //we need to get the user id to check if the order is relevant to the Login user
+        //delete every thing with this
+        //int? internalId = await _orderService.GetUserIdByOrderIdAsync(orderId);
+
+        //if (!internalId.HasValue)
+        //    return NotFound();
+
+        //var authresult = await authorizationService.AuthorizeAsync(User, internalId.Value, "Products");
+
+        //if (!authresult.Succeeded)
+        //    return Forbid(); // 403
 
         var response = new OrderResponseDto
         {

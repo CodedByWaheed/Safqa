@@ -4,6 +4,7 @@ using SAFQA_BL.DTOs.Product;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
 using SAFQA_BL.Models.Product;
+using System.Security.Claims;
 
 namespace SAFQA_API.Controllers;
 
@@ -21,12 +22,17 @@ public class ProductsController : ControllerBase
         _productService = productService;
         //_imageStorage = imageStorage;
     }
+    private int? GetCurrentUserId()
+    {
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)?? User.FindFirstValue("sub");
+
+        return int.TryParse(value, out var id) && id > 0? id: null;
+    }
 
     // Public catalogue: active products only
     [AllowAnonymous]
     [HttpGet("products")]
-    public async Task<IActionResult> GetProducts([FromQuery] int? categoryId,[FromQuery] string? search,
-        [FromQuery] int page = 1,[FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetProducts([FromQuery] int? categoryId,[FromQuery] string? search,[FromQuery] int page = 1,[FromQuery] int pageSize = 20)
     {
         var result = await _productService.GetActivePagedAsync(categoryId, search, page, pageSize);
 
@@ -51,11 +57,17 @@ public class ProductsController : ControllerBase
         return Ok(Map(product));
     }
 
-    //[Authorize(Policy = "ManageProducts")]
+    [Authorize(Roles ="2,3")]
     [HttpPost("admin/products")]
-    public async Task<IActionResult> CreateProduct(
-        [FromBody] ProductCreateRequest request)
+    public async Task<IActionResult> CreateProduct([FromBody] ProductCreateRequest request,[FromServices] IAuthorizationService authorizationService)
     {
+        int? actorId = GetCurrentUserId() ?? 0;
+
+        var authresult = await authorizationService.AuthorizeAsync(User, actorId.Value, "Products");
+
+        if (!authresult.Succeeded)
+            return Forbid(); // 403
+
         var id = await _productService.CreateAsync(new ProductCreateModel
         {
             CategoryId = request.CategoryId,
@@ -71,12 +83,17 @@ public class ProductsController : ControllerBase
         return CreatedAtAction(nameof(GetProduct),new { productId = id },new { productId = id });
     }
 
-    //[Authorize(Policy = "ManageProducts")]
+    [Authorize(Roles = "2,3")]
     [HttpPut("admin/products/{productId:int}")]
-    public async Task<IActionResult> UpdateProduct(
-        int productId,
-        [FromBody] ProductUpdateRequest request)
+    public async Task<IActionResult> UpdateProduct(int productId,[FromBody] ProductUpdateRequest request,[FromServices] IAuthorizationService authorizationService)
     {
+        int? actorId = GetCurrentUserId() ?? 0;
+
+        var authresult = await authorizationService.AuthorizeAsync(User, actorId.Value, "Products");
+
+        if (!authresult.Succeeded)
+            return Forbid(); // 403
+
         await _productService.UpdateAsync(new ProductUpdateModel
         {
             ProductId = productId,
@@ -94,30 +111,51 @@ public class ProductsController : ControllerBase
     }
 
     
-    //[Authorize(Policy = "ManageProducts")]
+    [Authorize(Roles = "2,3")]
     [HttpPut("admin/products/{productId:int}/image")]
-    public async Task<IActionResult> SetImage(int productId,[FromBody] UpdateProductImageRequest request)
+    public async Task<IActionResult> SetImage(int productId,[FromBody] UpdateProductImageRequest request, [FromServices] IAuthorizationService authorizationService)
     {
+        int? actorId = GetCurrentUserId() ?? 0;
+
+        var authresult = await authorizationService.AuthorizeAsync(User, actorId.Value, "Products");
+
+        if (!authresult.Succeeded)
+            return Forbid(); // 403
+
         await _productService.SetImageAsync(productId, request.ImageUrl);
 
         return Ok(new { imageUrl = request.ImageUrl });
     }
 
-    //[Authorize(Policy = "ManageProducts")]
+    [Authorize(Roles = "2,3")]
     [HttpDelete("admin/products/{productId:int}/image")]
-    public async Task<IActionResult> DeleteImage(int productId)
+    public async Task<IActionResult> DeleteImage(int productId, [FromServices] IAuthorizationService authorizationService)
     {
+        int? actorId = GetCurrentUserId() ?? 0;
+
+        var authresult = await authorizationService.AuthorizeAsync(User, actorId.Value, "Products");
+
+        if (!authresult.Succeeded)
+            return Forbid(); // 403
+
         await _productService.DeleteImageAsync(productId);
 
         return NoContent();
     }
 
-    //[Authorize(Policy = "ManageProducts")]
+    [Authorize(Roles = "2,3")]
     [HttpPut("admin/products/{productId:int}/status")]
     public async Task<IActionResult> SetStatus(
         int productId,
-        [FromBody] ProductStatusRequest request)
+        [FromBody] ProductStatusRequest request,
+        [FromServices] IAuthorizationService authorizationService)
     {
+        int? actorId = GetCurrentUserId() ?? 0;
+
+        var authresult = await authorizationService.AuthorizeAsync(User, actorId.Value, "Products");
+
+        if (!authresult.Succeeded)
+            return Forbid(); // 403
         await _productService.SetStatusAsync(productId, request.IsActive);
         return NoContent();
     }

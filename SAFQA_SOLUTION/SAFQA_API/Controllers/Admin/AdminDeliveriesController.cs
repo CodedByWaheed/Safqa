@@ -7,7 +7,7 @@ using SAFQA_BL.Interface;
 namespace SAFQA_API.Controllers.Admin;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = "2,3")]
 [Route("api/admin")]
 public class AdminDeliveriesController : ControllerBase
 {
@@ -20,8 +20,7 @@ public class AdminDeliveriesController : ControllerBase
 
     private int? GetCurrentUserId()
     {
-        var value =
-            User.FindFirstValue(ClaimTypes.NameIdentifier)
+        var value =User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? User.FindFirstValue("sub");
 
         return int.TryParse(value, out var id) && id > 0
@@ -36,16 +35,17 @@ public class AdminDeliveriesController : ControllerBase
     }
 
     [HttpGet("deliveries")]
-    public async Task<IActionResult> GetDeliveries(
-        [FromQuery] byte? deliveryStatus,
-        [FromQuery] DateTime? fromDate,
-        [FromQuery] DateTime? toDate,
-        [FromQuery] string? search,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetDeliveries([FromQuery] byte? deliveryStatus,[FromQuery] DateTime? fromDate,[FromQuery] DateTime? toDate,[FromQuery] string? search,[FromServices] IAuthorizationService authorizationService,[FromQuery] int page = 1,[FromQuery] int pageSize = 20)
     {
         var actorId = GetCurrentUserId();
-        if (actorId is null) return Unauthorized();
+
+        if (actorId is null)
+            return Unauthorized();
+
+        var authresult = await authorizationService.AuthorizeAsync(User, actorId, "deliveries");
+
+        if (!authresult.Succeeded)
+            return Forbid(); // 403
 
         try
         {
@@ -66,26 +66,35 @@ public class AdminDeliveriesController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
-
+    
     [HttpGet("orders/{orderId:int}/delivery")]
-    public async Task<IActionResult> GetOrderDelivery(int orderId)
+    public async Task<IActionResult> GetOrderDelivery(int orderId, [FromServices] IAuthorizationService authorizationService)
     {
         var actorId = GetCurrentUserId();
-        if (actorId is null) return Unauthorized();
+        if (actorId is null) 
+            return Unauthorized();
+        var authResult = await authorizationService.AuthorizeAsync(User, actorId, "Deliveries");
+
+        if (!authResult.Succeeded)
+            return Forbid(); // 403
 
         var delivery = await _service.GetDeliveryByOrderAsync(
             orderId, actorId.Value);
 
         return delivery is null ? NotFound() : Ok(delivery);
     }
+    
 
     [HttpPut("orders/{orderId:int}/delivery/assignment")]
-    public async Task<IActionResult> AssignCourier(
-        int orderId,
-        [FromBody] AssignCourierRequestDto request)
+    public async Task<IActionResult> AssignCourier(int orderId,[FromBody] AssignCourierRequestDto request,[FromServices] IAuthorizationService authorizationService)
     {
         var actorId = GetCurrentUserId();
         if (actorId is null) return Unauthorized();
+
+        //var authResult = await authorizationService.AuthorizeAsync(User, actorId, "Deliveries");
+
+        //if (!authResult.Succeeded)
+        //    return Forbid(); // 403
 
         try
         {
@@ -103,14 +112,19 @@ public class AdminDeliveriesController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
     }
-
+    
+    
     [HttpPut("deliveries/{deliveryId:int}/status")]
-    public async Task<IActionResult> SetDeliveryStatus(
-        int deliveryId,
-        [FromBody] SetDeliveryStatusRequestDto request)
+    public async Task<IActionResult> SetDeliveryStatus(int deliveryId, [FromServices] IAuthorizationService authorizationService, [FromBody] SetDeliveryStatusRequestDto request)
     {
         var actorId = GetCurrentUserId();
-        if (actorId is null) return Unauthorized();
+        if (actorId is null)
+            return Unauthorized();
+
+        var authResult = await authorizationService.AuthorizeAsync(User, actorId, "Deliveries");
+
+        if (!authResult.Succeeded)
+            return Forbid(); // 403
 
         try
         {

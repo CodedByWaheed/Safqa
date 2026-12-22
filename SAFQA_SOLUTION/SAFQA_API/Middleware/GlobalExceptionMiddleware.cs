@@ -56,7 +56,7 @@ public sealed class GlobalExceptionMiddleware
 
                 ResourceConflictException =>(StatusCodes.Status409Conflict, ((ApiException)exception).Code, "The requested operation conflicts with the current resource state"),
 
-                SqlException sqlException => (StatusCodes.Status409Conflict,$"SQL_ERROR_{sqlException.Number}","Database operation failed"
+                SqlException sqlException => (StatusCodes.Status500InternalServerError,$"SQL_ERROR_{sqlException.Number}","Database operation failed"
     ),
                 _ =>(StatusCodes.Status500InternalServerError, "INTERNAL_SERVER_ERROR", "An unexpected server error occurred.")
             };
