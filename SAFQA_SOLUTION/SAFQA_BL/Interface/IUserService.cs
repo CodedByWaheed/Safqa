@@ -15,6 +15,7 @@ namespace SAFQA_BL.Interface
         Task<int> RegisterCustomerAsync(RegisterUserDto dto);
         Task<int> CreateAdminUserAsync(AdminCreateUserDto dto);
 
+        Task<int> CreateCustomerByAdminAsync(AdminCreateCustomerDto dto);
         Task<bool> UpdateAdminUserAsync(int id, UpdateUserDto dto);
         Task<bool> UpdateOwnProfileAsync(int userId, UpdateProfileDto dto);
 

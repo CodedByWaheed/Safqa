@@ -65,14 +65,12 @@ namespace SAFQA_BL.Services.Auth
 
             var tokenHash = HashToken(refreshToken);
 
-            var existingToken =
-                await _refreshTokenRepository.GetByHashAsync(tokenHash);
+            var existingToken = await _refreshTokenRepository.GetByHashAsync(tokenHash);
 
             if (existingToken == null)
                 return null;
 
-            if (existingToken.RevokedAt.HasValue ||
-                existingToken.ExpiresAt <= DateTime.UtcNow)
+            if (existingToken.RevokedAt.HasValue || existingToken.ExpiresAt <= DateTime.UtcNow)
             {
                 return null;
             }
@@ -89,10 +87,8 @@ namespace SAFQA_BL.Services.Auth
             };
             try
             {
-
-            var rotated = await _refreshTokenRepository.RotateAsync(
-                existingToken.RefreshTokenId,
-                newToken);
+                //here is the problem
+            var rotated = await _refreshTokenRepository.RotateAsync(existingToken.RefreshTokenId,newToken);
             if (!rotated)
                 return null;
             }

@@ -46,6 +46,50 @@ namespace SAFQA_BL.Service
             return user is null ? null : ToResponse(user);
         }
 
+
+        public async Task<int> CreateCustomerByAdminAsync(AdminCreateCustomerDto dto)
+        {
+            ValidateUserFields(dto.FullName,dto.Email,dto.Phone);
+
+            if (string.IsNullOrWhiteSpace(dto.Password) || dto.Password.Length < 8)
+            {
+                throw new ValidationException("Password must be at least 8 characters.");
+            }
+
+            var email = NormalizeEmail(dto.Email);
+
+            if (await _repository.EmailExistsAsync(email))
+                throw new DuplicateResourceException("User", "email");
+
+            var user = new UserDataModel
+            {
+                FullName = dto.FullName.Trim(),
+                Email = email,
+                Phone = NormalizePhone(dto.Phone),
+
+                // Always Customer
+                RoleId = _customerRoleId,
+                IsActive = true
+            };
+
+            user.PasswordHash =
+                _passwordHasher.HashPassword(user, dto.Password);
+
+            try
+            {
+                return await _repository.CreateAsync(user);
+            }
+            catch (SqlException ex)
+            {
+                var mappedException = SqlExceptionMapper.Map(ex);
+
+                if (mappedException is not null)
+                    throw mappedException;
+
+                throw;
+            }
+        }
+
         public async Task<List<UserResponseDto>> GetAllAsync()
         {
             var users = await _repository.GetAllAsync();
@@ -179,9 +223,7 @@ namespace SAFQA_BL.Service
             }
         }
 
-        public async Task<bool> UpdateOwnProfileAsync(
-            int userId,
-            UpdateProfileDto dto)
+        public async Task<bool> UpdateOwnProfileAsync(int userId,UpdateProfileDto dto)
         {
             ValidateUserFields(dto.FullName, dto.Email, dto.Phone);
 
@@ -217,10 +259,9 @@ namespace SAFQA_BL.Service
             }
         }
 
-        public async Task<bool> ChangeStatusAsync(
-            int targetUserId,
-            int actingAdminId,
-            bool isActive)
+        
+
+        public async Task<bool> ChangeStatusAsync(int targetUserId,int actingAdminId,bool isActive)
         {
             if (targetUserId == actingAdminId && !isActive)
                 throw new InvalidOperationException(
@@ -250,11 +291,9 @@ namespace SAFQA_BL.Service
             }
         }
 
-        private static string NormalizeEmail(string email) =>
-            email.Trim().ToLowerInvariant();
+        private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 
-        private static string? NormalizePhone(string? phone) =>
-            string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
+        private static string? NormalizePhone(string? phone) => string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
 
         private static void ValidateUserFields(string fullName,string email,string? phone)
         {

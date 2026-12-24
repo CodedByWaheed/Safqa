@@ -1,16 +1,15 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SAFQA_API.DTOs.Finance;
+using SAFQA_DL.Models.Finance;
 using SAFQA_BL.Interface;
-using SAFQA_BL.Models.Finance;
 using System.Security.Claims;
 
 namespace SAFQA_API.Controllers.Admin;
 
 [ApiController]
-[Authorize(Roles = "2,3")]
-[Route("api/admin/orders/{orderId:int}")]
+[Authorize(Roles = "2")]
+[Route("api/admin/orders/{orderId:int}/purchases")]
 public class AdminPurchasesController : ControllerBase
 {
     private readonly IFinancialService _service;
@@ -22,8 +21,7 @@ public class AdminPurchasesController : ControllerBase
 
     private int CurrentUserId()
     {
-        var value =
-            User.FindFirstValue(ClaimTypes.NameIdentifier)
+        var value = User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? User.FindFirstValue("sub")
             ?? User.FindFirstValue("UserId");
 
@@ -33,69 +31,88 @@ public class AdminPurchasesController : ControllerBase
         return id;
     }
 
-    
+    /// <summary>
+    /// Creates the initial purchase attempts from the customer's accepted bidding quote.
+    /// Existing attempts are not duplicated.
+    /// </summary>
+    [Obsolete("Deprecated: use the Supplier Bidding quote workflow.This endpoint remains available for legacy/manual orders.")]
 
-    [HttpPost("purchases")]
-    public async Task<IActionResult> CreatePurchase(
-        int orderId, [FromBody] PurchaseRequestDto dto)
+    [HttpPost]
+    public async Task<IActionResult> CreatePurchasePlan(int orderId)
     {
-        var request = new PurchaseRequest
+        int createdCount = await _service.CreatePurchasePlanAsync(
+            orderId,
+            CurrentUserId());
+
+        return Ok(new
         {
-            SupplierId = dto.SupplierId,
-            Notes = dto.Notes,
-            Items = dto.Items.Select(x => new PurchaseItemRequest
-            {
-                OrderItemId = x.OrderItemId,
-                Quantity = x.Quantity,
-                UnitCost = x.UnitCost
-            }).ToList()
-        };
-
-        int id = await _service.CreatePurchaseAsync(orderId, CurrentUserId(), request);
-
-        return StatusCode(201, new { purchaseId = id });
+            orderId,
+            createdAttempts = createdCount,
+            message = createdCount == 0
+                ? "Purchase plan already exists or there are no missing items."
+                : "Purchase attempts created from the accepted bidding quote."
+        });
     }
 
-    [HttpPut("purchases/{purchaseId:int}")]
-    public async Task<IActionResult> UpdatePlannedPurchase(
-        int orderId, int purchaseId,
-        [FromBody] PurchaseRequestDto dto)
-    {
-        var request = new PurchaseRequest
-        {
-            SupplierId = dto.SupplierId,
-            Notes = dto.Notes,
-            Items = dto.Items.Select(x => new PurchaseItemRequest
-            {
-                OrderItemId = x.OrderItemId,
-                Quantity = x.Quantity,
-                UnitCost = x.UnitCost
-            }).ToList()
-        };
-
-        await _service.UpdatePlannedPurchaseAsync(
-            purchaseId, CurrentUserId(), request);
-
-        return NoContent();
-    }
-
-    [HttpPut("purchases/{purchaseId:int}/complete")]
-    public async Task<IActionResult> CompletePurchase(
-        int orderId, int purchaseId)
-    {
-        await _service.CompletePurchaseAsync(
-            purchaseId, CurrentUserId());
-
-        return NoContent();
-    }
-
-    [HttpGet("purchases")]
+    /// <summary>
+    /// Returns every supplier attempt, including rejected attempts and quality notes.
+    /// </summary>
+    [HttpGet]
     public async Task<IActionResult> GetPurchases(int orderId)
     {
         var result = await _service.GetPurchasesAsync(
-            orderId, CurrentUserId());
+            orderId,
+            CurrentUserId());
 
         return Ok(result);
     }
 
+    /// <summary>
+    /// Records the quality result for one supplier attempt.
+    /// If rejected, the system automatically assigns the next supplier
+    /// offering the same price.
+    /// </summary>
+    [HttpPut("{purchaseId:int}")]
+    public async Task<IActionResult> RecordQualityDecision(
+        int orderId,
+        int purchaseId,
+        [FromBody] PurchaseQualityDecisionDto dto)
+    {
+        var request =
+            new PurchaseQualityDecisionRequest
+            {
+                QualityAccepted = dto.QualityAccepted,
+                Notes = dto.Notes
+            };
+
+        var result = await _service.RecordPurchaseQualityDecisionAsync(
+            orderId,
+            purchaseId,
+            CurrentUserId(),
+            request);
+
+        return Ok(result);
+    }
+
+    /// <summary>
+    /// Moves the order to ReadyForDelivery only when every confirmed item
+    /// passed quality inspection.
+    /// </summary>
+    [HttpPut("{purchaseId:int}/complete")]
+    public async Task<IActionResult> CompletePurchaseWorkflow(
+        int orderId,
+        int purchaseId)
+    {
+        await _service.CompletePurchaseAsync(
+            orderId,
+            purchaseId,
+            CurrentUserId());
+
+        return Ok(new
+        {
+            orderId,
+            orderStatus = 7,
+            message = "All items passed quality inspection. The order is ready for delivery."
+        });
+    }
 }

@@ -192,62 +192,62 @@ public class FinancialRepository : IFinancialRepository
         await cmd.ExecuteNonQueryAsync();
     }
 
-    public async Task<List<PurchaseRecord>> GetPurchasesAsync(int orderId, int adminUserId)
-    {
-        var result = new List<PurchaseRecord>();
+    //public async Task<List<PurchaseRecord>> GetPurchasesAsync(int orderId, int adminUserId)
+    //{
+    //    var result = new List<PurchaseRecord>();
 
-        await using var con = await OpenAsync();
-        await using var cmd = CreateCommand(con, "dbo.USP_Purchase_GetByOrder");
+    //    await using var con = await OpenAsync();
+    //    await using var cmd = CreateCommand(con, "dbo.USP_Purchase_GetByOrder");
 
-        Add(cmd, "@OrderId", SqlDbType.Int, orderId);
-        Add(cmd, "@AdminUserId", SqlDbType.Int, adminUserId);
+    //    Add(cmd, "@OrderId", SqlDbType.Int, orderId);
+    //    Add(cmd, "@AdminUserId", SqlDbType.Int, adminUserId);
 
-        await using var reader = await cmd.ExecuteReaderAsync();
+    //    await using var reader = await cmd.ExecuteReaderAsync();
 
-        var byId = new Dictionary<int, PurchaseRecord>();
+    //    var byId = new Dictionary<int, PurchaseRecord>();
 
-        while (await reader.ReadAsync())
-        {
-            var item = new PurchaseRecord
-            {
-                PurchaseId = reader.GetInt32(reader.GetOrdinal("PurchaseId")),
-                OrderId = reader.GetInt32(reader.GetOrdinal("OrderId")),
-                SupplierId = reader.GetInt32(reader.GetOrdinal("SupplierId")),
-                SupplierName = reader.GetString(reader.GetOrdinal("SupplierName")),
-                PurchaseDate = GetDate(reader, "PurchaseDate"),
-                Status = reader.GetByte(reader.GetOrdinal("Status")),
-                Notes = GetString(reader, "Notes"),
-                CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
-            };
+    //    while (await reader.ReadAsync())
+    //    {
+    //        var item = new PurchaseRecord
+    //        {
+    //            PurchaseId = reader.GetInt32(reader.GetOrdinal("PurchaseId")),
+    //            OrderId = reader.GetInt32(reader.GetOrdinal("OrderId")),
+    //            SupplierId = reader.GetInt32(reader.GetOrdinal("SupplierId")),
+    //            SupplierName = reader.GetString(reader.GetOrdinal("SupplierName")),
+    //            PurchaseDate = GetDate(reader, "PurchaseDate"),
+    //            Status = reader.GetByte(reader.GetOrdinal("Status")),
+    //            Notes = GetString(reader, "Notes"),
+    //            CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
+    //        };
 
-            byId[item.PurchaseId] = item;
-            result.Add(item);
-        }
+    //        byId[item.PurchaseId] = item;
+    //        result.Add(item);
+    //    }
 
-        if (await reader.NextResultAsync())
-        {
-            while (await reader.ReadAsync())
-            {
-                int purchaseId = reader.GetInt32(reader.GetOrdinal("PurchaseId"));
+    //    if (await reader.NextResultAsync())
+    //    {
+    //        while (await reader.ReadAsync())
+    //        {
+    //            int purchaseId = reader.GetInt32(reader.GetOrdinal("PurchaseId"));
 
-                if (!byId.TryGetValue(purchaseId, out var purchase))
-                    continue;
+    //            if (!byId.TryGetValue(purchaseId, out var purchase))
+    //                continue;
 
-                purchase.Items.Add(new PurchaseItemRecord
-                {
-                    PurchaseItemId = reader.GetInt32(reader.GetOrdinal("PurchaseItemId")),
-                    OrderItemId = reader.GetInt32(reader.GetOrdinal("OrderItemId")),
-                    ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
-                    UnitName = reader.GetString(reader.GetOrdinal("UnitName")),
-                    Quantity = reader.GetDecimal(reader.GetOrdinal("Quantity")),
-                    UnitCost = reader.GetDecimal(reader.GetOrdinal("UnitCost")),
-                    LineCost = reader.GetDecimal(reader.GetOrdinal("LineCost"))
-                });
-            }
-        }
+    //            purchase.Items.Add(new PurchaseItemRecord
+    //            {
+    //                PurchaseItemId = reader.GetInt32(reader.GetOrdinal("PurchaseItemId")),
+    //                OrderItemId = reader.GetInt32(reader.GetOrdinal("OrderItemId")),
+    //                ProductName = reader.GetString(reader.GetOrdinal("ProductName")),
+    //                UnitName = reader.GetString(reader.GetOrdinal("UnitName")),
+    //                Quantity = reader.GetDecimal(reader.GetOrdinal("Quantity")),
+    //                UnitCost = reader.GetDecimal(reader.GetOrdinal("UnitCost")),
+    //                LineCost = reader.GetDecimal(reader.GetOrdinal("LineCost"))
+    //            });
+    //        }
+    //    }
 
-        return result;
-    }
+    //    return result;
+    //}
 
     public async Task<int> CreateRefundAsync( int orderId, int paymentId, int adminUserId, decimal amount, string reason, string? notes)
     {
@@ -342,5 +342,197 @@ public class FinancialRepository : IFinancialRepository
     {
         int i = r.GetOrdinal(name);
         return r.IsDBNull(i) ? null : r.GetByte(i);
+    }
+    public async Task<int> CreatePurchasePlanAsync(
+    int orderId,
+    int adminUserId)
+    {
+        await using var con = await OpenAsync();
+
+        await using var cmd = CreateCommand(
+            con,
+            "dbo.USP_Purchase_CreateFromApprovedQuote");
+
+        Add(cmd, "@OrderId", SqlDbType.Int, orderId);
+        Add(cmd, "@AdminUserId", SqlDbType.Int, adminUserId);
+
+        object? value = await cmd.ExecuteScalarAsync();
+
+        return value is null || value == DBNull.Value
+            ? 0
+            : Convert.ToInt32(value);
+    }
+    public async Task<PurchaseDecisionResult>
+    RecordPurchaseQualityDecisionAsync(
+        int orderId,
+        int purchaseId,
+        int adminUserId,
+        bool qualityAccepted,
+        string? qualityNotes)
+    {
+        await using var con = await OpenAsync();
+
+        await using var cmd = CreateCommand(
+            con,
+            "dbo.USP_Purchase_RecordQualityDecision");
+
+        Add(cmd, "@OrderId", SqlDbType.Int, orderId);
+        Add(cmd, "@PurchaseId", SqlDbType.Int, purchaseId);
+        Add(cmd, "@AdminUserId", SqlDbType.Int, adminUserId);
+        Add(cmd, "@QualityAccepted", SqlDbType.Bit, qualityAccepted);
+        Add(cmd, "@QualityNotes", SqlDbType.NVarChar, qualityNotes, 500);
+
+        await using var reader = await cmd.ExecuteReaderAsync();
+
+        if (!await reader.ReadAsync())
+            throw new InvalidOperationException(
+                "Purchase quality decision returned no result.");
+
+        return new PurchaseDecisionResult
+        {
+            QualityAccepted = reader.GetBoolean(
+                reader.GetOrdinal("QualityAccepted")),
+
+            ReplacementPurchaseId =
+                reader.IsDBNull(reader.GetOrdinal("ReplacementPurchaseId"))
+                    ? null
+                    : reader.GetInt32(
+                        reader.GetOrdinal("ReplacementPurchaseId")),
+
+            ReplacementSupplierId =
+                reader.IsDBNull(reader.GetOrdinal("ReplacementSupplierId"))
+                    ? null
+                    : reader.GetInt32(
+                        reader.GetOrdinal("ReplacementSupplierId")),
+
+            ReplacementSupplierName =
+                reader.IsDBNull(reader.GetOrdinal("ReplacementSupplierName"))
+                    ? null
+                    : reader.GetString(
+                        reader.GetOrdinal("ReplacementSupplierName")),
+
+            HasAlternative = reader.GetBoolean(
+                reader.GetOrdinal("HasAlternative"))
+        };
+    }
+    public async Task CompletePurchaseAsync(
+    int orderId,
+    int purchaseId,
+    int adminUserId)
+    {
+        await using var con = await OpenAsync();
+
+        await using var cmd = CreateCommand(
+            con,
+            "dbo.USP_Purchase_Complete");
+
+        Add(cmd, "@OrderId", SqlDbType.Int, orderId);
+        Add(cmd, "@PurchaseId", SqlDbType.Int, purchaseId);
+        Add(cmd, "@AdminUserId", SqlDbType.Int, adminUserId);
+
+        await cmd.ExecuteNonQueryAsync();
+    }
+    public async Task<List<PurchaseRecord>> GetPurchasesAsync(int orderId,int adminUserId)
+    {
+        var result = new List<PurchaseRecord>();
+
+        await using var con = await OpenAsync();
+
+        await using var cmd = CreateCommand(
+            con,
+            "dbo.USP_Purchase_GetByOrder");
+
+        Add(cmd, "@OrderId", SqlDbType.Int, orderId);
+        Add(cmd, "@AdminUserId", SqlDbType.Int, adminUserId);
+
+        await using var reader = await cmd.ExecuteReaderAsync();
+
+        var byId = new Dictionary<int, PurchaseRecord>();
+
+        // First result set: purchases
+        while (await reader.ReadAsync())
+        {
+            var purchase = new PurchaseRecord
+            {
+                PurchaseId = reader.GetInt32(
+                    reader.GetOrdinal("PurchaseId")),
+
+                OrderId = reader.GetInt32(
+                    reader.GetOrdinal("OrderId")),
+
+                SupplierId = reader.GetInt32(
+                    reader.GetOrdinal("SupplierId")),
+
+                SupplierName = reader.GetString(
+                    reader.GetOrdinal("SupplierName")),
+
+                PurchaseDate = GetDate(reader, "PurchaseDate"),
+
+                Status = reader.GetByte(
+                    reader.GetOrdinal("Status")),
+
+                Notes = GetString(reader, "Notes"),
+
+                CreatedAt = reader.GetDateTime(
+                    reader.GetOrdinal("CreatedAt"))
+            };
+
+            byId.Add(purchase.PurchaseId, purchase);
+            result.Add(purchase);
+        }
+
+        // Second result set: purchase items
+        if (await reader.NextResultAsync())
+        {
+            while (await reader.ReadAsync())
+            {
+                int purchaseIdValue = reader.GetInt32(
+                    reader.GetOrdinal("PurchaseId"));
+
+                if (!byId.TryGetValue(
+                    purchaseIdValue,
+                    out var purchase))
+                {
+                    continue;
+                }
+
+                int bidItemOrdinal = reader.GetOrdinal("BidItemId");
+
+                purchase.Items.Add(new PurchaseItemRecord
+                {
+                    PurchaseItemId = reader.GetInt32(
+                        reader.GetOrdinal("PurchaseItemId")),
+
+                    OrderItemId = reader.GetInt32(
+                        reader.GetOrdinal("OrderItemId")),
+
+                    ProductName = reader.GetString(
+                        reader.GetOrdinal("ProductName")),
+
+                    UnitName = reader.GetString(
+                        reader.GetOrdinal("UnitName")),
+
+                    Quantity = reader.GetDecimal(
+                        reader.GetOrdinal("Quantity")),
+
+                    UnitCost = reader.GetDecimal(
+                        reader.GetOrdinal("UnitCost")),
+
+                    LineCost = reader.GetDecimal(
+                        reader.GetOrdinal("LineCost")),
+
+                    BidItemId = reader.IsDBNull(bidItemOrdinal)
+                        ? null
+                        : reader.GetInt64(bidItemOrdinal),
+
+                    QualityNotes = GetString(reader, "QualityNotes"),
+
+                    AttemptNumber = reader.GetInt32(
+                        reader.GetOrdinal("AttemptNumber"))
+                });
+            }
+        }
+
+        return result;
     }
 }

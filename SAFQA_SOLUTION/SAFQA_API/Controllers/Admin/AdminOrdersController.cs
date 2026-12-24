@@ -7,6 +7,7 @@ using SAFQA_BL.Interfaces;
 using SAFQA_BL.Models.Orders;
 using SAFQA_BL.Models.Orders.Admin;
 using System.Security.Claims;
+using System.ComponentModel;
 
 namespace SAFQA_API.Controllers;
 
@@ -71,6 +72,12 @@ public class AdminOrdersController : ControllerBase
         return Ok(order);
     }
 
+
+    /// <summary>
+    /// DEPRECATED: Use Supplier Bidding for bidding-enabled orders.
+    /// Still supported for legacy/manual fallback.
+    /// </summary>
+    [Obsolete("Deprecated: use the Supplier Bidding quote workflow.This endpoint remains available for legacy/manual orders.")]
     [HttpPut("{orderId:int}/items/availability")]
     public async Task<IActionResult> SetAvailability(int orderId,[FromBody] AvailabilityRequestDto request)
     {
@@ -85,7 +92,8 @@ public class AdminOrdersController : ControllerBase
 
         return NoContent();
     }
-
+    
+    [Obsolete("Deprecated: use the Supplier Bidding quote workflow.This endpoint remains available for legacy/manual orders.")]
     [HttpPut("{orderId:int}/items/decision")]
     public async Task<IActionResult> SetItemDecision(int orderId,[FromBody] ItemDecisionRequestDto request)
     {
@@ -101,6 +109,8 @@ public class AdminOrdersController : ControllerBase
         return NoContent();
     }
 
+    
+    [Obsolete("Deprecated: use the Supplier Bidding quote workflow.This endpoint remains available for legacy/manual orders.")]    
     [HttpPut("{orderId:int}/pricing")]
     public async Task<IActionResult> SetPricing(int orderId,[FromBody] PricingRequestDto request)
     {
@@ -120,7 +130,7 @@ public class AdminOrdersController : ControllerBase
 
         return NoContent();
     }
-
+    [Obsolete("Deprecated: use the Supplier Bidding quote workflow.This endpoint remains available for legacy/manual orders.")]
     [HttpPut("{orderId:int}/customer-approval")]
     public async Task<IActionResult> RecordCustomerApproval(int orderId,[FromBody] CustomerApprovalDto request)
     {

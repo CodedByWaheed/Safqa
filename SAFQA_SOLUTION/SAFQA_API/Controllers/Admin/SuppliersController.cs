@@ -1,10 +1,12 @@
-﻿using System.Security.Claims;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using SAFQA_API.DTOs.Suppliers;
+using SAFQA_BL.DTOs.UserDTO;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Models;
+using SAFQA_BL.Service;
+using System.Security.Claims;
 
 namespace SAFQA_API.Controllers.Admin;
 
@@ -15,10 +17,12 @@ namespace SAFQA_API.Controllers.Admin;
 public class SuppliersController : ControllerBase
 {
     private readonly ISupplierService _supplierService;
+    private readonly IUserService _userService;
 
-    public SuppliersController(ISupplierService supplierService)
+    public SuppliersController(ISupplierService supplierService , IUserService userService)
     {
         _supplierService = supplierService;
+        _userService = userService;
     }
 
     // GET: api/v1/admin/suppliers
@@ -76,9 +80,9 @@ public class SuppliersController : ControllerBase
     }
 
     // POST: api/v1/admin/suppliers
+    [Obsolete("Deprecated: use the Supplier Bidding quote workflow.This endpoint remains available for legacy/manual orders.")]
     [HttpPost]
-    public async Task<IActionResult> Create(
-        [FromBody] SupplierRequestDto dto)
+    public async Task<IActionResult> Createx([FromBody] SupplierRequestDto dto)
     {
         try
         {
@@ -100,7 +104,42 @@ public class SuppliersController : ControllerBase
         }
     }
 
-    // PUT: api/v1/admin/suppliers/{supplierId}
+    // POST: api/admin/suppliers/account
+    [HttpPost("account")]
+    [Authorize(Roles = "2")]
+    public async Task<IActionResult> CreateAccount([FromBody] SupplierAccountCreateDto dto)
+    {
+        var request = new SupplierAccountCreateRequestModel
+        {
+            FullName = dto.FullName,
+            Email = dto.Email,
+            Password = dto.Password,
+            Phone = dto.Phone,
+
+            SupplierName = dto.SupplierName,
+            Address = dto.Address,
+            Notes = dto.Notes,
+
+            Contacts = dto.Contacts.Select(c =>
+                new SupplierContactRequestModel
+                {
+                    ContactName = c.ContactName,
+                    Phone = c.Phone,
+                    IsPrimary = c.IsPrimary,
+                    Notes = c.Notes
+                }).ToList()
+        };
+
+        var result = await _supplierService.CreateAccountAsync(request);
+
+        return StatusCode(201, new
+        {
+            message = "Supplier account created successfully.",
+            userId = result.UserId,
+            supplierId = result.SupplierId
+        });
+    }
+
     [HttpPut("{supplierId:int}")]
     public async Task<IActionResult> Update(
         int supplierId,
@@ -157,9 +196,7 @@ public class SuppliersController : ControllerBase
 
     private void SetCurrentAdminContext()
     {
-        var userIdValue =
-            User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub");
+        var userIdValue =User.FindFirstValue(ClaimTypes.NameIdentifier)?? User.FindFirstValue("sub");
 
         if (!int.TryParse(userIdValue, out var userId))
             throw new UnauthorizedAccessException("Invalid user identity.");
@@ -168,8 +205,7 @@ public class SuppliersController : ControllerBase
         HttpContext.Items["AdminUserId"] = userId;
     }
 
-    private static SupplierRequestModel MapToRequestModel(
-        SupplierRequestDto dto)
+    private static SupplierRequestModel MapToRequestModel(SupplierRequestDto dto)
     {
         return new SupplierRequestModel
         {
@@ -177,8 +213,7 @@ public class SuppliersController : ControllerBase
             Address = dto.Address,
             Notes = dto.Notes,
 
-            Contacts = dto.Contacts.Select(c =>
-                new SupplierContactRequestModel
+            Contacts = dto.Contacts.Select(c => new SupplierContactRequestModel
                 {
                     ContactName = c.ContactName,
                     Phone = c.Phone,

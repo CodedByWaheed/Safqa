@@ -58,9 +58,7 @@ public class UsersController : ControllerBase
 
     [Authorize(Roles = "2")]
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> AdminUpdate(
-        int id,
-        UpdateUserDto dto)
+    public async Task<IActionResult> AdminUpdate(int id,UpdateUserDto dto)
     {
         var updated = await _userService.UpdateAdminUserAsync(id, dto);
 
@@ -86,9 +84,7 @@ public class UsersController : ControllerBase
 
     [Authorize(Roles = "2")]
     [HttpPut("{id:int}/status")]
-    public async Task<IActionResult> ChangeStatus(
-        int id,
-        UpdateUserStatusDto dto)
+    public async Task<IActionResult> ChangeStatus(int id,UpdateUserStatusDto dto)
     {
         var claim = User.FindFirst("UserId")?.Value
                     ?? User.FindFirst(
@@ -103,4 +99,6 @@ public class UsersController : ControllerBase
 
         return updated ? NoContent() : NotFound();
     }
+
+    
 }

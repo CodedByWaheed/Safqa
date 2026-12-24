@@ -49,16 +49,13 @@ namespace SAFQA_DL.Repositories
 
             command.CommandType = CommandType.StoredProcedure;
 
-            command.Parameters.Add("@TokenHash", SqlDbType.NVarChar, 500).Value =
-                tokenHash;
+            command.Parameters.Add("@TokenHash", SqlDbType.NVarChar, 500).Value = tokenHash;
 
             await connection.OpenAsync();
 
             await using var reader = await command.ExecuteReaderAsync();
 
-            return await reader.ReadAsync()
-                ? MapRefreshToken(reader)
-                : null;
+            return await reader.ReadAsync() ? MapRefreshToken(reader) : null;
         }
 
         public async Task<bool> RotateAsync(
@@ -72,17 +69,13 @@ namespace SAFQA_DL.Repositories
 
             command.CommandType = CommandType.StoredProcedure;
 
-            command.Parameters.Add("@OldTokenId", SqlDbType.BigInt).Value =
-                oldTokenId;
+            command.Parameters.Add("@OldTokenId", SqlDbType.BigInt).Value = oldTokenId;
 
-            command.Parameters.Add("@UserId", SqlDbType.Int).Value =
-                newToken.UserId;
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = newToken.UserId;
 
-            command.Parameters.Add("@NewTokenHash", SqlDbType.NVarChar, 500).Value =
-                newToken.TokenHash;
+            command.Parameters.Add("@NewTokenHash", SqlDbType.NVarChar, 500).Value =  newToken.TokenHash;
 
-            command.Parameters.Add("@NewExpiresAt", SqlDbType.DateTime2).Value =
-                newToken.ExpiresAt;
+            command.Parameters.Add("@NewExpiresAt", SqlDbType.DateTime2).Value = newToken.ExpiresAt;
 
             await connection.OpenAsync();
 
