@@ -105,16 +105,12 @@ namespace SAFQA_API.Controllers
         [Authorize]
         public async Task<IActionResult> Logout([FromBody] LogoutRequest request)
         {
-            var userIdClaim =
-                User.FindFirst(ClaimTypes.NameIdentifier)?.Value
-                ?? User.FindFirst("sub")?.Value;
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value?? User.FindFirst("sub")?.Value;
 
             if (!int.TryParse(userIdClaim, out var userId))
                 return Unauthorized();
 
-            await _refreshTokenService.RevokeAsync(
-                request.RefreshToken,
-                userId);
+            await _refreshTokenService.RevokeAsync(request.RefreshToken,userId);
 
             return NoContent();
         }

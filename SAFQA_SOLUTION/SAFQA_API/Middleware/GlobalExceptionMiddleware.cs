@@ -105,5 +105,5 @@ public sealed class GlobalExceptionMiddleware
 
             await context.Response.WriteAsJsonAsync(problem);
         }
-    }
+        }
 }

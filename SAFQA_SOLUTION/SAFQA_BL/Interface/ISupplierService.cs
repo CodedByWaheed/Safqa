@@ -18,4 +18,6 @@ public interface ISupplierService
     Task UpdateAsync(int supplierId, SupplierRequestModel request);
 
     Task UpdateStatusAsync(int supplierId, bool isActive);
+
+    Task<(int UserId, int SupplierId)> CreateAccountAsync(SupplierAccountCreateRequestModel request);
 }

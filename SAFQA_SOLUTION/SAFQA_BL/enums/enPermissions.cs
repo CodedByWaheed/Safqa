@@ -20,6 +20,7 @@ namespace SAFQA_BL.enums
         ManageUsers = 128,
         ManageRoles = 256,
         ManageAuditLogs = 512,
-        ViewReports = 1024
+        ViewReports = 1024,
+        ManageBidding = 2048
     }
 }

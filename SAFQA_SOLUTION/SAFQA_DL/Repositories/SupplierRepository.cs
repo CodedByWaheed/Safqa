@@ -206,6 +206,58 @@ public class SupplierRepository : ISupplierRepository
         };
     }
 
+    public async Task<(int UserId, int SupplierId)> CreateAccountAsync(UserDataModel user,SupplierModel supplier/*,string roleName*/)
+    {
+        await using var connection = _connectionFactory.CreateConnection();
+
+        await using var command = new SqlCommand(
+            "dbo.USP_Supplier_CreateAccount",
+            connection)
+        {
+            CommandType = CommandType.StoredProcedure
+        };
+
+        // User parameters
+        command.Parameters.Add("@FullName", SqlDbType.NVarChar, 150)
+            .Value = user.FullName;
+
+        command.Parameters.Add("@Email", SqlDbType.NVarChar, 254)
+            .Value = user.Email;
+
+        command.Parameters.Add("@PasswordHash", SqlDbType.NVarChar, 255)
+            .Value = user.PasswordHash;
+
+        command.Parameters.Add("@Phone", SqlDbType.NVarChar, 20)
+            .Value = (object?)user.Phone ?? DBNull.Value;
+
+        command.Parameters.Add("@RoleId", SqlDbType.Int).Value = 1;
+
+        // Supplier parameters
+        command.Parameters.Add("@SupplierName", SqlDbType.NVarChar, 150)
+            .Value = supplier.SupplierName;
+
+        command.Parameters.Add("@Address", SqlDbType.NVarChar, 300)
+            .Value = (object?)supplier.Address ?? DBNull.Value;
+
+        command.Parameters.Add("@Notes", SqlDbType.NVarChar, 1000)
+            .Value = (object?)supplier.Notes ?? DBNull.Value;
+
+        command.Parameters.Add("@ContactsJson", SqlDbType.NVarChar, -1)
+            .Value = SerializeContacts(supplier.Contacts);
+
+        await connection.OpenAsync();
+
+        await using var reader = await command.ExecuteReaderAsync();
+
+        if (!await reader.ReadAsync())
+            throw new InvalidOperationException(
+                "Supplier account creation returned no result.");
+
+        return (
+            reader.GetInt32(reader.GetOrdinal("UserId")),
+            reader.GetInt32(reader.GetOrdinal("SupplierId"))
+        );
+    }
     private static SupplierContactModel MapContact(SqlDataReader reader)
     {
         return new SupplierContactModel

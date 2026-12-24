@@ -8,12 +8,8 @@ namespace SAFQA_DL.Interfaces
 
         Task<RefreshTokenModel?> GetByHashAsync(string tokenHash);
 
-        Task<bool> RotateAsync(
-            long oldTokenId,
-            RefreshTokenModel newToken);
+        Task<bool> RotateAsync(long oldTokenId,RefreshTokenModel newToken);
 
-        Task<bool> RevokeAsync(
-            long tokenId,
-            int userId);
+        Task<bool> RevokeAsync(long tokenId,int userId);
     }
 }

@@ -17,4 +17,6 @@ public interface ISupplierRepository
     Task<bool> UpdateAsync(SupplierModel supplier);
 
     Task<bool> UpdateStatusAsync(int supplierId, bool isActive);
+
+    Task<(int UserId, int SupplierId)> CreateAccountAsync(UserDataModel user,SupplierModel supplier/*,string roleName*/);
 }

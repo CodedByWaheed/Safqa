@@ -210,7 +210,15 @@ builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("Reports", policy =>
         policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ViewReports)));
-}); 
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Bidding", policy =>
+        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ManageBidding)));
+});
+builder.Services.AddScoped<IBiddingRepository,BiddingRepository>();
+
+builder.Services.AddScoped<IBiddingService,BiddingService>();
 
 var app = builder.Build();
 

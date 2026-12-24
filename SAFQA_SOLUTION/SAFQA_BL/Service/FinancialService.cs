@@ -183,12 +183,12 @@ public class FinancialService : IFinancialService
         }
     }
 
-    public Task<List<PurchaseRecord>> GetPurchasesAsync(
-        int orderId, int adminUserId)
-    {
-        ValidateIds(orderId, adminUserId);
-        return _repository.GetPurchasesAsync(orderId, adminUserId);
-    }
+    //public Task<List<PurchaseRecord>> GetPurchasesAsync(
+    //    int orderId, int adminUserId)
+    //{
+    //    ValidateIds(orderId, adminUserId);
+    //    return _repository.GetPurchasesAsync(orderId, adminUserId);
+    //}
 
     public async Task<int> CreateRefundAsync(
         int orderId, int adminUserId, RefundRequest request)
@@ -263,6 +263,108 @@ public class FinancialService : IFinancialService
     {
         ValidateIds(orderId, adminUserId);
         return _repository.GetRefundsAsync(orderId, adminUserId);
+    }
+    public async Task<int> CreatePurchasePlanAsync(
+    int orderId,
+    int adminUserId)
+    {
+        ValidateIds(orderId, adminUserId);
+
+        try
+        {
+            return await _repository.CreatePurchasePlanAsync(
+                orderId,
+                adminUserId);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
+    }
+    public async Task<PurchaseDecisionResult>
+    RecordPurchaseQualityDecisionAsync(
+        int orderId,
+        int purchaseId,
+        int adminUserId,
+        PurchaseQualityDecisionRequest request)
+    {
+        ValidateIds(orderId, adminUserId);
+
+        if (purchaseId <= 0 || request is null)
+            throw new ArgumentException(
+                "Invalid purchase quality decision.");
+
+        if (!request.QualityAccepted &&
+            string.IsNullOrWhiteSpace(request.Notes))
+        {
+            throw new ArgumentException(
+                "A rejection reason is required when quality is not accepted.");
+        }
+
+        if (request.Notes?.Length > 500)
+            throw new ArgumentException(
+                "Quality notes cannot exceed 500 characters.");
+
+        try
+        {
+            return await _repository.RecordPurchaseQualityDecisionAsync(
+                orderId,
+                purchaseId,
+                adminUserId,
+                request.QualityAccepted,
+                request.Notes?.Trim());
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
+    }
+    public async Task CompletePurchaseAsync(
+    int orderId,
+    int purchaseId,
+    int adminUserId)
+    {
+        ValidateIds(orderId, adminUserId);
+
+        if (purchaseId <= 0)
+            throw new ArgumentException("Invalid purchase ID.");
+
+        try
+        {
+            await _repository.CompletePurchaseAsync(
+                orderId,
+                purchaseId,
+                adminUserId);
+        }
+        catch (SqlException ex)
+        {
+            var mappedException = SqlExceptionMapper.Map(ex);
+
+            if (mappedException is not null)
+                throw mappedException;
+
+            throw;
+        }
+    }
+    public Task<List<PurchaseRecord>> GetPurchasesAsync(
+    int orderId,
+    int adminUserId)
+    {
+        ValidateIds(orderId, adminUserId);
+
+        return _repository.GetPurchasesAsync(
+            orderId,
+            adminUserId);
     }
 
     private static void ValidatePurchase(PurchaseRequest request)

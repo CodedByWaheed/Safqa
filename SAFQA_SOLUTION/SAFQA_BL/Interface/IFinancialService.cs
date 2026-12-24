@@ -27,8 +27,7 @@ public interface IFinancialService
 
     Task CompletePurchaseAsync(int purchaseId, int adminUserId);
 
-    Task<List<PurchaseRecord>> GetPurchasesAsync(
-        int orderId, int adminUserId);
+    //Task<List<PurchaseRecord>> GetPurchasesAsync(int orderId, int adminUserId);
 
     Task<int> CreateRefundAsync(
         int orderId, int adminUserId, RefundRequest request);
@@ -39,4 +38,22 @@ public interface IFinancialService
 
     Task<List<RefundRecord>> GetRefundsAsync(
         int orderId, int adminUserId);
+    Task<int> CreatePurchasePlanAsync(
+    int orderId,
+    int adminUserId);
+
+    Task<PurchaseDecisionResult> RecordPurchaseQualityDecisionAsync(
+        int orderId,
+        int purchaseId,
+        int adminUserId,
+        PurchaseQualityDecisionRequest request);
+
+    Task CompletePurchaseAsync(
+        int orderId,
+        int purchaseId,
+        int adminUserId);
+
+    Task<List<PurchaseRecord>> GetPurchasesAsync(
+        int orderId,
+        int adminUserId);
 }
