@@ -38,7 +38,7 @@ namespace SAFQA_DL.Repositories
 
             await using var reader = await command.ExecuteReaderAsync();
 
-            return await reader.ReadAsync() ? MapUser(reader , false) : null;
+            return await reader.ReadAsync() ? MapUser(reader) : null;
         }
 
         public async Task<UserDataModel?> GetByEmailAsync(string email)
@@ -208,7 +208,7 @@ namespace SAFQA_DL.Repositories
             return (int)returnParam.Value > 0;
         }
 
-        private static UserDataModel MapUser(SqlDataReader reader, bool PermissionsIncluded = true)
+        private static UserDataModel MapUser(SqlDataReader reader)
         {
             //return new UserModel
             //{
@@ -236,7 +236,7 @@ namespace SAFQA_DL.Repositories
 
                 // PermissionMask = PermissionsIncluded ?? reader.GetInt64(reader.GetOrdinal("PermissionMask")) : 0,
 
-                PermissionMask = PermissionsIncluded? reader.GetInt64(reader.GetOrdinal("PermissionMask")): 0L,
+                PermissionMask = reader.GetInt64(reader.GetOrdinal("PermissionMask")),
                 IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive")),
                 CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
             }; 
