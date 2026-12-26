@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SAFQA_BL.DTOs.Auth;
+using SAFQA_BL.DTOs.Auth.PasswordRecovery;
 using SAFQA_BL.Interface;
+using SAFQA_BL.Interfaces.Auth;
 using System.Security.Claims;
 
 namespace SAFQA_API.Controllers
@@ -11,6 +13,7 @@ namespace SAFQA_API.Controllers
     public class AAuthController : ControllerBase
     {
         private readonly IAuthService _authService;
+       
 
         public AAuthController(IAuthService authService)
         {
@@ -76,8 +79,7 @@ namespace SAFQA_API.Controllers
         // Logout
         [HttpPost("logout")]
         [Authorize]
-        public async Task<IActionResult> Logout(
-            [FromBody] LogoutRequest request)
+        public async Task<IActionResult> Logout([FromBody] LogoutRequest request)
         {
             var userIdClaim =
                 User.FindFirst(ClaimTypes.NameIdentifier)?.Value
@@ -92,5 +94,7 @@ namespace SAFQA_API.Controllers
 
             return NoContent();
         }
+
+       
     }
 }

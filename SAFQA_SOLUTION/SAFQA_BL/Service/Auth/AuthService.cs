@@ -88,13 +88,16 @@ namespace SAFQA_BL.Services
                 user.PermissionMask,
                 securityStamp);
 
-            var refreshToken =
-                await _refreshTokenService.IssueAsync(user.UserId);
+            var refreshToken =  await _refreshTokenService.IssueAsync(user.UserId);
 
-            return new AuthResponse(
-                accessToken,
-                refreshToken.RefreshToken,
-                AccessTokenLifetimeSeconds);
+            var fresh = await _userRepository.GetByEmailAsync(user.Email);
+            if (fresh is null || fresh.PasswordHash != user.PasswordHash)
+            {
+                await _refreshTokenService.RevokeAsync(refreshToken.RefreshToken, user.UserId);
+                return null;
+            }
+
+            return new AuthResponse(accessToken,refreshToken.RefreshToken,AccessTokenLifetimeSeconds);
         }
 
         public async Task<AuthResponse?> RefreshTokenAsync(

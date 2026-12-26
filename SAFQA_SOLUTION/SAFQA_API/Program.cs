@@ -6,6 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using SAFQA_API.Authorization;
 using SAFQA_API.Middleware;
+using SAFQA_API.Services;
 using SAFQA_BL.enums;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Interface.Auth;
@@ -15,6 +16,7 @@ using SAFQA_BL.Service;
 using SAFQA_BL.Services;
 using SAFQA_BL.Services.Auth;
 using SAFQA_BL.Services.Auth.PasswordChange;
+using SAFQA_BL.Services.Auth.PasswordRecovery;
 using SAFQA_DL.Data;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
@@ -250,8 +252,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("Reports", policy =>
-        policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ViewReports)));
-});
+      policy.Requirements.Add(new AuthrizeUserPolicyRequirement((long)enPermissions.ViewReports)));});
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("Bidding", policy =>
@@ -276,6 +277,19 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
 
 builder.Services.AddHttpClient<ISmsSender, HttpSmsSender>();
+
+builder.Services.AddScoped<IPasswordRecoveryRepository, PasswordRecoveryRepository>();
+builder.Services.AddScoped<IRecoveryQueueRepository, PasswordRecoveryRepository>();
+builder.Services.AddScoped<IPasswordRecoveryService, PasswordRecoveryService>();
+builder.Services.AddScoped<IRecoveryDispatcher, RecoveryDispatcher>();
+//builder.Services.AddHttpClient<IPasswordPolicy, PwnedPasswordPolicy>(c =>
+//{
+//    c.BaseAddress = new Uri("https://api.pwnedpasswords.com/");
+//    c.Timeout = TimeSpan.FromSeconds(3);
+//    c.DefaultRequestHeaders.UserAgent.ParseAdd("SAFQA");
+//});
+builder.Services.AddSingleton<IPasswordPolicy, CommonPasswordPolicy>();
+builder.Services.AddHostedService<PasswordRecoveryWorker>();
 
 var app = builder.Build();
 

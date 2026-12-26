@@ -1,5 +1,6 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
+using SAFQA_BL.enums;
 using Microsoft.Extensions.Configuration;
 
 namespace SAFQA_BL.Services.Auth.PasswordChange;
@@ -43,4 +44,11 @@ public class OtpSecurityService
             candidate,
             storedHash);
     }
+
+    public byte[] ComputeHash(OtpPurpose purpose, int userId, string otp) => purpose == OtpPurpose.PasswordChange
+        ? ComputeHash(userId, otp) 
+        : HMACSHA256.HashData(_secret, Encoding.UTF8.GetBytes($"{purpose}:{userId}:{otp}"));
+
+    public byte[] ComputeAccountKey(string normalizedEmail) =>
+        HMACSHA256.HashData(_secret, Encoding.UTF8.GetBytes($"recovery-account:{normalizedEmail}"));
 }
