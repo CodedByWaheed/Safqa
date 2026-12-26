@@ -87,9 +87,9 @@ namespace SAFQA_BL.Services.Auth
             };
             try
             {
-                //here is the problem
-            var rotated = await _refreshTokenRepository.RotateAsync(existingToken.RefreshTokenId,newToken);
-            if (!rotated)
+                var rotated = await _refreshTokenRepository.RotateAsync(existingToken.RefreshTokenId, tokenHash, newToken);
+                
+                if (!rotated)
                 return null;
             }
             catch (SqlException ex)

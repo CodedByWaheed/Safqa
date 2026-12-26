@@ -55,7 +55,7 @@ namespace SAFQA_DL.Repositories
             return await reader.ReadAsync() ? MapRefreshToken(reader) : null;
         }
 
-        public async Task<bool> RotateAsync(long oldTokenId,RefreshTokenModel newToken)
+        public async Task<bool> RotateAsync(long oldTokenId, string oldTokenHash, RefreshTokenModel newToken)
         {
             const string sql = "USP_RefreshToken_Rotate";
 
@@ -65,6 +65,8 @@ namespace SAFQA_DL.Repositories
             command.CommandType = CommandType.StoredProcedure;
 
             command.Parameters.Add("@OldTokenId", SqlDbType.BigInt).Value = oldTokenId;
+
+            command.Parameters.Add("@OldTokenHash", SqlDbType.NVarChar, 500).Value = oldTokenHash;
 
             command.Parameters.Add("@UserId", SqlDbType.Int).Value = newToken.UserId;
 
