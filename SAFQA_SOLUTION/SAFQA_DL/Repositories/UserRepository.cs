@@ -38,7 +38,7 @@ namespace SAFQA_DL.Repositories
 
             await using var reader = await command.ExecuteReaderAsync();
 
-            return await reader.ReadAsync() ? MapUser(reader) : null;
+            return await reader.ReadAsync() ? MapUser(reader , false) : null;
         }
 
         public async Task<UserDataModel?> GetByEmailAsync(string email)

@@ -24,14 +24,11 @@ namespace SAFQA_DL.Repositories
 
             command.CommandType = CommandType.StoredProcedure;
 
-            command.Parameters.Add("@UserId", SqlDbType.Int).Value =
-                token.UserId;
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = token.UserId;
 
-            command.Parameters.Add("@TokenHash", SqlDbType.NVarChar, 500).Value =
-                token.TokenHash;
+            command.Parameters.Add("@TokenHash", SqlDbType.NVarChar, 500).Value = token.TokenHash;
 
-            command.Parameters.Add("@ExpiresAt", SqlDbType.DateTime2).Value =
-                token.ExpiresAt;
+            command.Parameters.Add("@ExpiresAt", SqlDbType.DateTime2).Value = token.ExpiresAt;
 
             await connection.OpenAsync();
 
@@ -129,11 +126,7 @@ namespace SAFQA_DL.Repositories
                     : reader.GetDateTime(
                         reader.GetOrdinal("RevokedAt")),
 
-                ReplacedByTokenId = reader.IsDBNull(
-                    reader.GetOrdinal("ReplacedByTokenId"))
-                    ? null
-                    : reader.GetInt64(
-                        reader.GetOrdinal("ReplacedByTokenId")),
+               // ReplacedByTokenId = reader.IsDBNull(reader.GetOrdinal("ReplacedByTokenId"))? null: reader.GetInt64(reader.GetOrdinal("ReplacedByTokenId")),
 
                 CreatedAt = reader.GetDateTime(
                     reader.GetOrdinal("CreatedAt"))

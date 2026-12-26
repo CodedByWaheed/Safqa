@@ -66,10 +66,7 @@ namespace SAFQA_API.Controllers
 
             var refresh = await _refreshTokenService.IssueAsync(user.UserId);
 
-            return Ok(new AuthResponse(
-                accessToken,
-                refresh.RefreshToken,
-                900));
+            return Ok(new AuthResponse(accessToken,refresh.RefreshToken,900));
         }
 
         [HttpPost("refresh-token")]
@@ -82,7 +79,7 @@ namespace SAFQA_API.Controllers
             var result = await _refreshTokenService.RotateAsync(request.RefreshToken);
 
             if (result == null)
-                return Unauthorized();
+                return Forbid();
 
             var user = await _userRepository.GetByIdAsync(result.UserId);
 
