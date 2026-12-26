@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using SAFQA_BL.DTOs.Auth;
 using SAFQA_BL.Interface;
 using SAFQA_BL.Interfaces.Auth;
 using SAFQA_DL.Interfaces;
@@ -13,7 +14,9 @@ namespace SAFQA_BL.Services
         private readonly IJwtTokenService _jwtTokenService;
         private readonly IPasswordHasher<UserDataModel> _passwordHasher;
 
-        public AuthService(     
+        private const int AccessTokenLifetimeSeconds = 900;
+
+        public AuthService(
             IUserRepository userRepository,
             IRefreshTokenService refreshTokenService,
             IJwtTokenService jwtTokenService,
@@ -25,10 +28,42 @@ namespace SAFQA_BL.Services
             _passwordHasher = passwordHasher;
         }
 
+        // Login using Email
         public async Task<AuthResponse?> LoginAsync(LoginRequest dto)
         {
-            var user = await _userRepository.GetByEmailAsync(dto.Email);
+            if (string.IsNullOrWhiteSpace(dto.Email) ||
+                string.IsNullOrWhiteSpace(dto.Password))
+            {
+                return null;
+            }
 
+            var user = await _userRepository.GetByEmailAsync(
+                dto.Email.Trim().ToLowerInvariant());
+
+            return await AuthenticateAsync(user, dto.Password);
+        }
+
+        // Login using Phone
+        public async Task<AuthResponse?> LoginByPhoneAsync(
+            PhoneLoginRequest dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Phone) ||
+                string.IsNullOrWhiteSpace(dto.Password))
+            {
+                return null;
+            }
+
+            var user = await _userRepository.GetByPhoneAsync(
+                dto.Phone.Trim());
+
+            return await AuthenticateAsync(user, dto.Password);
+        }
+
+        // Shared authentication logic
+        private async Task<AuthResponse?> AuthenticateAsync(
+            UserDataModel? user,
+            string password)
+        {
             if (user == null || !user.IsActive)
                 return null;
 
@@ -36,22 +71,30 @@ namespace SAFQA_BL.Services
                 _passwordHasher.VerifyHashedPassword(
                     user,
                     user.PasswordHash,
-                    dto.Password);
+                    password);
 
             if (verificationResult == PasswordVerificationResult.Failed)
                 return null;
 
-            // RoleName and PermissionMask must be populated
-            // by your user query or role lookup.
+            var securityStamp = await _userRepository.GetSecurityStampAsync(user.UserId);
+
+            if (string.IsNullOrWhiteSpace(securityStamp))
+                throw new InvalidOperationException("User security stamp is missing.");
+
             var accessToken = _jwtTokenService.GenerateToken(
                 user.UserId,
                 user.Email,
-                user.RoleId.ToString()  ,
-                user.PermissionMask);
+                user.RoleId.ToString(),
+                user.PermissionMask,
+                securityStamp);
 
-            var refreshToken = await _refreshTokenService.IssueAsync(user.UserId);
+            var refreshToken =
+                await _refreshTokenService.IssueAsync(user.UserId);
 
-            return new AuthResponse(accessToken,refreshToken.RefreshToken,900);
+            return new AuthResponse(
+                accessToken,
+                refreshToken.RefreshToken,
+                AccessTokenLifetimeSeconds);
         }
 
         public async Task<AuthResponse?> RefreshTokenAsync(
@@ -74,17 +117,22 @@ namespace SAFQA_BL.Services
 
                 return null;
             }
+            var securityStamp = await _userRepository.GetSecurityStampAsync(user.UserId);
+
+            if (string.IsNullOrWhiteSpace(securityStamp))
+                throw new InvalidOperationException("User security stamp is missing.");
 
             var accessToken = _jwtTokenService.GenerateToken(
                 user.UserId,
                 user.Email,
                 user.RoleId.ToString(),
-                user.PermissionMask);
+                user.PermissionMask,
+                securityStamp);
 
             return new AuthResponse(
                 accessToken,
                 rotatedToken.RefreshToken,
-                900);
+                AccessTokenLifetimeSeconds);
         }
 
         public async Task<bool> LogoutAsync(

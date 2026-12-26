@@ -1,6 +1,6 @@
-﻿using System.Security.Claims;
+﻿//using System.Security.Claims;
 
-public interface IJwtTokenService
-{
-    string GenerateToken(int userId,string email,string role,long permissionMask);
-}
+//public interface IJwtTokenService
+//{
+//    string GenerateToken(int userId,string email,string role,long permissionMask);
+//}

@@ -60,6 +60,26 @@ namespace SAFQA_DL.Repositories
             return await reader.ReadAsync() ? MapUser(reader) : null;
         }
 
+        public async Task<UserDataModel?> GetByPhoneAsync(string phone)
+        {
+            const string sql = "USP_User_GetUserByPhone";
+
+            await using var connection = _connectionFactory.CreateConnection();
+            await using var command = new SqlCommand(sql, connection);
+
+            command.CommandType = CommandType.StoredProcedure;
+
+            command.Parameters.Add("@Phone", SqlDbType.NVarChar, 20).Value =
+                phone.Trim();
+
+            await connection.OpenAsync();
+
+            await using var reader = await command.ExecuteReaderAsync();
+
+            return await reader.ReadAsync()
+                ? MapUser(reader)
+                : null;
+        }
         public async Task<List<UserDataModel>> GetAllAsync()
         {
             const string sql = "USP_User_GetAllUsers";
@@ -220,6 +240,28 @@ namespace SAFQA_DL.Repositories
                 IsActive = reader.GetBoolean(reader.GetOrdinal("IsActive")),
                 CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt"))
             }; 
+        }
+        public async Task<string?> GetSecurityStampAsync(int userId)
+        {
+            const string sql = """
+        SELECT CONVERT(NVARCHAR(36), SecurityStamp)
+        FROM dbo.Users
+        WHERE UserId = @UserId
+          AND IsActive = 1;
+        """;
+
+            await using var connection = _connectionFactory.CreateConnection();
+            await using var command = new SqlCommand(sql, connection);
+
+            command.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+
+            await connection.OpenAsync();
+
+            var result = await command.ExecuteScalarAsync();
+
+            return result == null || result == DBNull.Value
+                ? null
+                : Convert.ToString(result);
         }
 
     }

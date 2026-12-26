@@ -8,11 +8,13 @@ using SAFQA_API.Authorization;
 using SAFQA_API.Middleware;
 using SAFQA_BL.enums;
 using SAFQA_BL.Interface;
+using SAFQA_BL.Interface.Auth;
 using SAFQA_BL.Interfaces.Auth;
 using SAFQA_BL.Models;
 using SAFQA_BL.Service;
 using SAFQA_BL.Services;
 using SAFQA_BL.Services.Auth;
+using SAFQA_BL.Services.Auth.PasswordChange;
 using SAFQA_DL.Data;
 using SAFQA_DL.Interfaces;
 using SAFQA_DL.Models;
@@ -78,13 +80,13 @@ builder.Services.AddCors(options =>
 var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key is missing.");
 var jwtIssuer = builder.Configuration["Jwt:Issuer"];
 var jwtAudience = builder.Configuration["Jwt:Audience"];
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-}
-).AddJwtBearer(options =>
+})
+.AddJwtBearer(options =>
 {
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -95,16 +97,55 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtAudience,
 
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(jwtKey)),
 
         ValidateLifetime = true,
-
         ClockSkew = TimeSpan.Zero
+    };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnTokenValidated = async context =>
+        {
+            var subject =
+                context.Principal?.FindFirst("sub")?.Value ??
+                context.Principal?.FindFirst(
+                    System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+            var tokenStamp =
+                context.Principal?.FindFirst("security_stamp")?.Value;
+
+            if (!int.TryParse(subject, out var userId) ||
+                string.IsNullOrWhiteSpace(tokenStamp))
+            {
+                context.Fail("Invalid token.");
+                return;
+            }
+
+            var repository = context.HttpContext.RequestServices
+                .GetRequiredService<IUserRepository>();
+
+            var currentSecurityStamp =
+                await repository.GetSecurityStampAsync(userId);
+
+            if (string.IsNullOrWhiteSpace(currentSecurityStamp) ||
+                !string.Equals(
+                    tokenStamp,
+                    currentSecurityStamp,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                context.Fail("Token has been revoked.");
+                return;
+            }
+        }
     };
 });
 
+
 builder.Services.AddAuthorization();
 
+builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
@@ -128,7 +169,7 @@ builder.Services.AddScoped<IProductService, ProductService>();
 
 // Register the concrete storage adapter once implemented:
 //builder.Services.AddScoped<IProductImageStorage, YourProductImageStorage>();
-
+  
 
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICartService, CartService>();
@@ -219,6 +260,22 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddScoped<IBiddingRepository,BiddingRepository>();
 
 builder.Services.AddScoped<IBiddingService,BiddingService>();
+
+// Password change
+builder.Services.AddScoped<IPasswordChangeRepository, PasswordChangeRepository>();
+builder.Services.AddScoped<IPasswordChangeService, PasswordChangeService>();
+
+builder.Services.AddSingleton<OtpSecurityService>();
+
+// Password hashing
+builder.Services.AddScoped<
+    IPasswordHasher<UserDataModel>,
+    PasswordHasher<UserDataModel>>();
+
+// Notification providers
+builder.Services.AddScoped<IEmailSender, SmtpEmailSender>();
+
+builder.Services.AddHttpClient<ISmsSender, HttpSmsSender>();
 
 var app = builder.Build();
 

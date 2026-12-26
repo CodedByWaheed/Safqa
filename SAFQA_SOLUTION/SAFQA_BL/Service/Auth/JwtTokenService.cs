@@ -13,7 +13,7 @@ public class JwtTokenService : IJwtTokenService
         _configuration = configuration;
     }
 
-    public string GenerateToken( int userId,string email,string role,long permissionMask)
+    public string GenerateToken( int userId,string email,string role,long permissionMask , string securityStamp)
     {
         var key = _configuration["Jwt:Key"] ?? throw new InvalidOperationException("JWT Key is missing.");
         var issuer = _configuration["Jwt:Issuer"];
@@ -29,7 +29,9 @@ public class JwtTokenService : IJwtTokenService
 
             new Claim(ClaimTypes.Role,role),
 
-            new Claim("permission_mask",permissionMask.ToString())
+            new Claim("permission_mask",permissionMask.ToString()),
+
+            new Claim("security_stamp",securityStamp)
         };
 
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));

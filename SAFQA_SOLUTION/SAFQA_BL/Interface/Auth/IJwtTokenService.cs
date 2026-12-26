@@ -2,5 +2,5 @@
 
 public interface IJwtTokenService
 {
-    string GenerateToken(int userId,string email,string role,long permissionMask);
+    string GenerateToken(int userId,string email,string role,long permissionMask, string securityStamp);
 }
