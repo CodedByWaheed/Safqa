@@ -29,10 +29,7 @@ public class AdminOrdersController : ControllerBase
 
     private int GetCurrentUserId()
     {
-        string? value =
-            User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue("sub")
-            ?? User.FindFirstValue("UserId");
+        string? value = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? User.FindFirstValue("sub")?? User.FindFirstValue("UserId");
 
         if (!int.TryParse(value, out int userId))
             throw new UnauthorizedAccessException("User ID claim is missing.");
@@ -41,14 +38,9 @@ public class AdminOrdersController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetOrders(
-        [FromQuery] string? search,
-        [FromQuery] byte? status,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetOrders([FromQuery] string? search,[FromQuery] byte? status,[FromQuery] int page = 1,[FromQuery] int pageSize = 20)
     {
-        var orders = await _orderService.GetAdminOrdersAsync(
-            search, status, page, pageSize);
+        var orders = await _orderService.GetAdminOrdersAsync(search, status, page, pageSize);
 
         int totalCount = orders.FirstOrDefault()?.TotalCount ?? 0;
 
@@ -147,8 +139,7 @@ public class AdminOrdersController : ControllerBase
     }
 
     [HttpPost("{orderId:int}/notes")]
-    public async Task<IActionResult> CreateNote(int orderId,
-[FromBody] CreateOrderNoteDto request)
+    public async Task<IActionResult> CreateNote(int orderId,[FromBody] CreateOrderNoteDto request)
     {
         await _orderService.CreateOrderNoteAsync(
             orderId,
@@ -159,10 +150,7 @@ public class AdminOrdersController : ControllerBase
     }
 
     [HttpGet("{orderId:int}/notes")]
-    public async Task<IActionResult> GetNotes(
-        int orderId,
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 20)
+    public async Task<IActionResult> GetNotes(int orderId,[FromQuery] int page = 1,[FromQuery] int pageSize = 20)
     {
         var notes = await _orderService.GetOrderNotesAsync(
             orderId, page, pageSize);
@@ -179,9 +167,7 @@ public class AdminOrdersController : ControllerBase
     }
 
     [HttpPut("{orderId:int}/cancellation")]
-    public async Task<IActionResult> DecideCancellation(
-        int orderId,
-        [FromBody] CancellationDecisionDto request)
+    public async Task<IActionResult> DecideCancellation(int orderId,[FromBody] CancellationDecisionDto request)
     {
         await _orderService.DecideCancellationAsync(
             orderId,
@@ -212,4 +198,6 @@ public class AdminOrdersController : ControllerBase
 
         return Ok(invoice);
     }
+
+
 }

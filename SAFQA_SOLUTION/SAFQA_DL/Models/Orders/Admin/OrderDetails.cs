@@ -20,6 +20,10 @@ namespace SAFQA_DL.Models.Orders.Admin
         public string DeliveryArea { get; set; } = "";
         public string DeliveryAddress { get; set; } = "";
         public string? DeliveryNotes { get; set; }
+        public int? RoundId { get; set; }
+        public byte? RoundStatus { get; set; }
+        public long? QuoteId { get; set; }
+        public byte? QuoteStatus { get; set; }
         public decimal RequiredAdvanceAmount { get; set; }
         public decimal DeliveryFee { get; set; }
         public DateTime CreatedAt { get; set; }

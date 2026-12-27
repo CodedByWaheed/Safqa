@@ -291,6 +291,18 @@ builder.Services.AddScoped<IRecoveryDispatcher, RecoveryDispatcher>();
 builder.Services.AddSingleton<IPasswordPolicy, CommonPasswordPolicy>();
 builder.Services.AddHostedService<PasswordRecoveryWorker>();
 
+builder.Services.AddScoped<IContactVerificationRepository, ContactVerificationRepository>();
+builder.Services.AddScoped<IContactVerificationService, ContactVerificationService>();
+builder.Services.AddScoped<IAuthorizationHandler, VerifiedContactHandler>();
+builder.Services.AddAuthorization(o =>
+    o.AddPolicy("VerifiedContact", p => p.AddRequirements(new VerifiedContactRequirement())));
+
+
+
+
+
+
+
 var app = builder.Build();
 
 app.UseMiddleware<GlobalExceptionMiddleware>();

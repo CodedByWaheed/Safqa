@@ -289,6 +289,10 @@ public class OrderRepository : IOrderRepository
                 CustomerEmail = reader.GetString(reader.GetOrdinal("CustomerEmail")),
                 CustomerPhone = ReadNullableString(reader, "CustomerPhone"),
                 OrderStatus = reader.GetByte(reader.GetOrdinal("OrderStatus")),
+                RoundId = reader.IsDBNull(reader.GetOrdinal("RoundId"))? null : reader.GetInt32(reader.GetOrdinal("RoundId")),
+                RoundStatus = reader.IsDBNull(reader.GetOrdinal("RoundStatus"))? null: reader.GetByte(reader.GetOrdinal("RoundStatus")),
+                QuoteId = reader.IsDBNull(reader.GetOrdinal("QuoteId"))? null : reader.GetInt64(reader.GetOrdinal("QuoteId")),
+                QuoteStatus = reader.IsDBNull(reader.GetOrdinal("QuoteStatus"))? null: reader.GetByte(reader.GetOrdinal("QuoteStatus")),
                 RequiredAdvanceAmount = reader.GetDecimal(reader.GetOrdinal("RequiredAdvanceAmount")),
                 DeliveryFee = reader.GetDecimal(reader.GetOrdinal("DeliveryFee")),
                 CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt")),
@@ -326,13 +330,14 @@ public class OrderRepository : IOrderRepository
             DeliveryArea = reader.GetString(reader.GetOrdinal("DeliveryArea")),
             DeliveryAddress = reader.GetString(reader.GetOrdinal("DeliveryAddress")),
             DeliveryNotes = ReadNullableString(reader, "DeliveryNotes"),
-            RequiredAdvanceAmount = reader.GetDecimal(
-                reader.GetOrdinal("RequiredAdvanceAmount")),
+            RoundId = reader.IsDBNull(reader.GetOrdinal("RoundId"))? null: reader.GetInt32(reader.GetOrdinal("RoundId")),
+            RoundStatus = reader.IsDBNull(reader.GetOrdinal("RoundStatus"))? null: reader.GetByte(reader.GetOrdinal("RoundStatus")),
+            QuoteId = reader.IsDBNull(reader.GetOrdinal("QuoteId"))? null: reader.GetInt64(reader.GetOrdinal("QuoteId")),
+            QuoteStatus = reader.IsDBNull(reader.GetOrdinal("QuoteStatus"))? null: reader.GetByte(reader.GetOrdinal("QuoteStatus")),
+            RequiredAdvanceAmount = reader.GetDecimal(reader.GetOrdinal("RequiredAdvanceAmount")),
             DeliveryFee = reader.GetDecimal(reader.GetOrdinal("DeliveryFee")),
             CreatedAt = reader.GetDateTime(reader.GetOrdinal("CreatedAt")),
-            UpdatedAt = reader.IsDBNull(reader.GetOrdinal("UpdatedAt"))
-                ? null
-                : reader.GetDateTime(reader.GetOrdinal("UpdatedAt"))
+            UpdatedAt = reader.IsDBNull(reader.GetOrdinal("UpdatedAt"))? null: reader.GetDateTime(reader.GetOrdinal("UpdatedAt"))
         };
 
         // Result set 2: Items
