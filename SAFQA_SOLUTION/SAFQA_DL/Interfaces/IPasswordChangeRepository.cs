@@ -21,7 +21,7 @@ public interface IPasswordChangeRepository
 
     Task<PasswordChangeResultModel> CompleteAsync(
         int userId,
-        byte[] candidateOtpHash,
+        byte[] candidatewHash,
         string newPasswordHash,
         string ipAddress);
 }
